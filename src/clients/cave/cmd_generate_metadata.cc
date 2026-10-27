@@ -255,7 +255,7 @@ namespace
                 catch (const Exception & e)
                 {
                     std::unique_lock<std::mutex> lock(mutex);
-                    std::cerr << "When processing '" << **i << "' got exception '" << e.message() << "' (" << e.what() << ")" << std::endl;
+                    std::cerr << "When processing '" << *id << "' got exception '" << e.message() << "' (" << e.what() << ")" << std::endl;
                     fail = true;
                     break;
                 }
