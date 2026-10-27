@@ -3,6 +3,7 @@ DISTRIBUTION=${2}
 COMPILER=${3}
 BUILD_TYPE=${4:-debug}
 
+# To keep in sync with options/10_paludis.conf and sets/paludis-deps.conf
 [[ -z ${RUBY_VERSION} ]] && RUBY_VERSION=4.0
 
 myconf=(
