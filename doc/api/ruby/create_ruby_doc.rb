@@ -10,7 +10,7 @@ module RDoc
         #override C_Parse
         parse_files_matching(/\.(c|cc|cpp|CC)$/)
 
-        def initialize(top_level, file_name, body, options, stats)
+        def initialize(top_level, body, options, stats)
             paludis_desc = <<-DESC
 
                 /*
@@ -52,7 +52,7 @@ module RDoc
                 end
                 new_body+= line
             end
-            super(top_level, file_name, new_body, options, stats)
+            super(top_level, new_body, options, stats)
         end
 
         def generate_consts(header, type, in_class)
