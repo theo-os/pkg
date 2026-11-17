@@ -7,7 +7,15 @@ COPY ./config/bashrc /etc/paludis/bashrc
 COPY ./config/options/* /etc/paludis/options.conf.d/
 COPY ./config/sets/paludis-deps.conf /etc/paludis/sets/
 
-RUN chgrp tty /dev/tty \
+# paludis wants paludisbuild in the group that owns /dev/tty. Under rootless
+# Docker the device is the host's, shows as the overflow group and can't be
+# chgrp'd, so join whichever group it shows as instead. It's mode 0666, so
+# this only quietens paludis's check.
+RUN if ! chgrp tty /dev/tty 2>/dev/null; then \
+        tty_gid=$(stat -c %g /dev/tty); \
+        getent group "${tty_gid}" >/dev/null || groupadd -g "${tty_gid}" host-tty || true; \
+        gpasswd -a paludisbuild "$(getent group "${tty_gid}" | cut -d: -f1)" >/dev/null || true; \
+    fi \
     && eclectic env update \
     && source /etc/profile \
     && cave resolve \
