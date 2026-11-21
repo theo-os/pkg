@@ -168,11 +168,15 @@ esandbox_3()
         ;;
     enable|enable_path)
         # Compatibility with syd-1:
-        test -c '/dev/syd/sandbox/all:on'
+        # all-lnpx (syd >= 3.60.0) is every category except lpath, npath,
+        # passfd and exec, i.e. those the paludis profile turns on.
+        # Do not use "all": syd refuses to turn on some lpath and npath
+        # categories at runtime and then applies none of the request.
+        test -c '/dev/syd/sandbox/all-lnpx:on'
         ;;
     disable|disable_path)
         # Compatibility with syd-1:
-        test -c '/dev/syd/sandbox/all:off'
+        test -c '/dev/syd/sandbox/all-lnpx:off'
         ;;
     enabled_walk)
         [[ -e '/dev/syd/sandbox/walk?' ]]
