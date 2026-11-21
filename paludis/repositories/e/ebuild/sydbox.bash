@@ -164,7 +164,9 @@ esandbox_3()
         false;;
     enabled|enabled_path)
         # Compatibility with syd-1:
-        test -c '/dev/syd/sandbox/all?'
+        # Query all-lnpx rather than all: "all?" is only true if every
+        # category is on, which never holds under the paludis profile.
+        test -c '/dev/syd/sandbox/all-lnpx?'
         ;;
     enable|enable_path)
         # Compatibility with syd-1:
