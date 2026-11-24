@@ -504,10 +504,23 @@ ebuild_load_em_up_dan()
     for paludis_f in ${PALUDIS_BASHRC_FILES} ; do
         if [[ -f ${paludis_f} ]] ; then
             ebuild_notice "debug" "Loading bashrc file ${paludis_f}"
+            # Older sandboxes only confined writes; readdir verbs toggle write on syd-1.
+            local paludis_read_was_on= paludis_readdir_was_on=
+            if [[ -z ${PALUDIS_DO_NOTHING_SANDBOXY} ]] && esandbox check 2>/dev/null \
+                    && [[ $(esandbox api) == 3 ]]; then
+                esandbox enabled_read && esandbox disable_read && paludis_read_was_on=1
+                esandbox enabled_readdir && esandbox disable_readdir && paludis_readdir_was_on=1
+            fi
             local paludis_old_set=${-}
             set -a
             source ${paludis_f}
             [[ ${paludis_old_set} == *a* ]] || set +a
+            if [[ -n ${paludis_read_was_on} ]]; then
+                esandbox enable_read || ebuild_notice "warning" "esandbox enable_read returned failure"
+            fi
+            if [[ -n ${paludis_readdir_was_on} ]]; then
+                esandbox enable_readdir || ebuild_notice "warning" "esandbox enable_readdir returned failure"
+            fi
         else
             ebuild_notice "debug" "Skipping bashrc file ${paludis_f}"
         fi
