@@ -1076,9 +1076,45 @@ _cave_categories() {
   _cave_list_matches categories 'category' print-categories
 }
 
+# If no '/' has been typed, also match cat/pkg names on pkg, so that `pal`
+# offers sys-apps/paludis, and `vi` app-editors/vim as well as virtual/*.
+# The full name replaces the word (compadd -U), as cave can't resolve a
+# bare name that is in more than one category.
 (( ${+functions[_cave_packages]} )) ||
 _cave_packages() {
-  _cave_list_matches packages 'package' print-packages
+  local expl
+  local -a pkgs
+  _cave_list pkgs print-packages
+  _wanted packages expl 'package' _cave_add_packages
+}
+
+# Takes compadd's options from _wanted.  The matching is left to compadd
+# (-O, -D), so that matcher-list and the like apply to bare names too.
+(( ${+functions[_cave_add_packages]} )) ||
+_cave_add_packages() {
+  local -a typed full names
+  compadd "$@" -O typed -a pkgs
+  compadd "$@" -a typed
+  if [[ -n ${PREFIX}${SUFFIX} && ${PREFIX}${SUFFIX} != */* ]]; then
+    # names have a single '/', so this matches on pkg
+    full=( "${pkgs[@]}" )
+    names=( "${pkgs[@]#*/}" )
+    compadd "$@" -D full -a names
+    full=( ${full:|typed} )
+    if (( ${#full} )); then
+      comppostfuncs+=( _cave_bare_post )
+      compadd "$@" -U -a full
+    fi
+  fi
+}
+
+# Once all matches are in (sets too), keep the word if it's ambiguous: their
+# common prefix (e.g. kde for kdead) needn't start with what was typed.
+# Only on the first Tab, so menu completion still works.
+(( ${+functions[_cave_bare_post]} )) ||
+_cave_bare_post() {
+  (( compstate[nmatches] > 1 )) && [[ ${compstate[insert]} == *unambiguous ]] &&
+    compstate[insert]=''
 }
 
 (( ${+functions[_cave_sets]} )) ||
