@@ -5,159 +5,277 @@
 # Based in part upon 'git' bash completion from git-1.6.4.2
 # Based in part upon a cave bash completion script by Łukasz Michalik
 
-__cave_find_cmd() {
-    local w c cmd
+# The option lists below mirror `man-cave <command>` and need updating
+# whenever an option is added to or removed from a cave subcommand.
 
-    for (( c=1; c < COMP_CWORD; c++ )) ; do
-        w="${COMP_WORDS[c]}"
-        case "${w}" in
-            --*) ;;
-            --help|-h) cmd="help"; break ;;
-            config|@(display|execute)-resolution|help|import|perform|print-@(categories|commands|environment-metadata|id-@(contents|executables|metadata)|ids|owners|packages|repositor@(ies|y-formats)|sets|sync-protocols)|resolve|show|sync|update-world) cmd="${w}"; break ;;
-        esac
-    done
+__cave_resolve_options="-h --help -x --execute +x --no-execute -z --lazy +z --no-lazy -c
+    --complete +c --no-complete -e --everything +e --no-everything -U
+    --permit-uninstall -d --permit-downgrade -o --permit-old-version -P
+    --purge --no-override-masks --no-no-override-masks --no-override-flags
+    --no-no-override-flags --no-restarts-for --promote-binaries -u
+    --uninstalls-may-break -r --remove-if-dependent -l
+    --less-restrictive-remove-blockers -D --reinstall-dependents-of -K
+    --keep-targets -k --keep -R --reinstall-scm -w --with -W --without -S
+    --target-slots -s --slots -B --follow-installed-build-dependencies +B
+    --no-follow-installed-build-dependencies -n
+    --no-follow-installed-dependencies +n
+    --no-no-follow-installed-dependencies -0 --no-dependencies-from -!
+    --no-blockers-from --suggestions --recommendations -t --take -T
+    --take-from -i --ignore -I --ignore-from -F --favour --favour-matching
+    -A --avoid --avoid-matching -p --preset -H --hide -N --not-usable -E
+    --early -L --late -m --make -4 --cross-host -M --make-dependencies -b
+    --via-binary -/ --dependencies-to-slash --one-binary-per-slot
+    --no-one-binary-per-slot -2 --chroot-path --ignore-unable-decisions
+    --no-ignore-unable-decisions --ignore-unorderable-jobs
+    --no-ignore-unorderable-jobs --dump --no-dump --dump-restarts
+    --no-dump-restarts -1 --preserve-world +1 --no-preserve-world -C
+    --continue-on-failure --resume-file --no-resume-file -f --fetch +f
+    --no-fetch -J --fetch-jobs --skip-phase --abort-at-phase
+    --skip-until-phase --change-phases-for --show-option-descriptions
+    --show-descriptions -X --explain --graph-jobs-basename
+    --graph-jobs-format --graph-jobs-all-arrows --no-graph-jobs-all-arrows
+    --graph-jobs-full-names --no-graph-jobs-full-names
+    --display-resolution-program --graph-jobs-resolution-program
+    --execute-resolution-program --perform-program --update-world-program
+    --graph-program"
 
-    echo "${cmd}"
+# Maintained by hand from man-cave output; see the note at the top.
+__cave_options() {
+    case "${1}" in
+        config|contents|digest|dump-cave-formats-conf|executables|has-version|\
+        info|print-checksum-algorithms|print-repository-formats|\
+        print-sets|print-sync-protocols|report|size|sync-protocol-options|verify)
+            echo "-h --help" ;;
+        print-set)
+            echo "-h --help -x --expand +x --no-expand" ;;
+        display-resolution)
+            echo "-h --help --show-option-descriptions --show-descriptions -X
+                --explain --unpackaged-repository-params" ;;
+        execute-resolution)
+            echo "-h --help --pretend --set --world-specs
+                --removed-if-dependent-names -1 --preserve-world +1
+                --no-preserve-world -C --continue-on-failure --resume-file
+                --no-resume-file -f --fetch +f --no-fetch -J --fetch-jobs
+                --skip-phase --abort-at-phase --skip-until-phase
+                --change-phases-for --display-resolution-program
+                --graph-jobs-resolution-program --execute-resolution-program
+                --perform-program --update-world-program --graph-program
+                --unpackaged-repository-params" ;;
+        find-candidates)
+            echo "-h --help --name-description-substring -a --all-versions +a
+                --no-all-versions -v --visible +v --no-visible -m --matching -t
+                --type -C --case-sensitive +C --no-case-sensitive -& --and +&
+                --no-and -! --not +! --no-not -k --key -n --name +n --no-name -d
+                --description +d --no-description -e --enabled-only +e
+                --no-enabled-only --index" ;;
+        fix-cache)
+            echo "-h --help -r --repository -i --installable +i --no-installable
+                -I --installed +I --no-installed" ;;
+        fix-linkage)
+            echo "-h --help -x --execute +x --no-execute -l --library -e --exact
+                +e --no-exact" ;;
+        generate-metadata|mirror)
+            echo "-h --help -m --matching" ;;
+        graph-jobs)
+            echo "-h --help --graph-jobs-basename --graph-jobs-format
+                --graph-jobs-all-arrows --no-graph-jobs-all-arrows
+                --graph-jobs-full-names --no-graph-jobs-full-names
+                --unpackaged-repository-params --display-resolution-program
+                --graph-jobs-resolution-program --execute-resolution-program
+                --perform-program --update-world-program --graph-program" ;;
+        help|print-commands)
+            echo "-h --help -a --all" ;;
+        import)
+            echo "-h --help -x --execute +x --no-execute -l --location -u
+                --install-under -r --rewrite-ids-over-to-root -s --strip -p
+                --preserve-work -D --description -B --build-dependency -R
+                --run-dependency -P --preserve-metadata +P
+                --no-preserve-metadata" ;;
+        manage-search-index)
+            echo "-h --help -c --create +c --no-create" ;;
+        match)
+            echo "-h --help -t --type -C --case-sensitive +C --no-case-sensitive
+                -& --and +& --no-and -! --not +! --no-not -k --key -n --name +n
+                --no-name -d --description +d --no-description -e --enabled-only
+                +e --no-enabled-only" ;;
+        owner)
+            echo "-h --help -t --type -d --dereference +d --no-dereference -m
+                --matching" ;;
+        perform)
+            echo "-h --help --if-supported --no-if-supported --hooks --no-hooks
+                --x-of-y --no-terminal-titles --managed-output
+                --output-exclusivity --exclude-unmirrorable
+                --no-exclude-unmirrorable --fetch-unneeded --no-fetch-unneeded
+                --ignore-unfetched --no-ignore-unfetched
+                --ignore-manual-fetch-errors --no-ignore-manual-fetch-errors
+                --regulars-only --no-regulars-only --destination --replacing
+                --skip-phase --abort-at-phase --skip-until-phase
+                --config-protect --unpackaged-repository-params" ;;
+        print-best-version|print-dependent-ids)
+            echo "-h --help -f --format" ;;
+        print-categories)
+            echo "-h --help --containing --repository" ;;
+        print-checksum)
+            echo "-h --help -s --stdin -f --file -t --text" ;;
+        print-environment-metadata|print-repository-metadata)
+            echo "-h --help --raw-name --human-name --format" ;;
+        print-id-actions|print-id-executables|print-id-size)
+            echo "-h --help -a --all +a --no-all -b --best +b --no-best" ;;
+        print-id-contents)
+            echo "-h --help -a --all +a --no-all -b --best +b --no-best -t --type
+                --format" ;;
+        print-id-environment-variable)
+            echo "-h --help -a --all +a --no-all -b --best +b --no-best
+                --variable-name --format" ;;
+        print-id-masks)
+            echo "-h --help -a --all +a --no-all -b --best +b --no-best
+                --overridden --no-overridden --no-active --no-no-active --format" ;;
+        print-id-metadata)
+            echo "-h --help -a --all +a --no-all -b --best +b --no-best --raw-name
+                --human-name --format" ;;
+        print-ids)
+            echo "-h --help -m --matching -s --supporting -M --with-mask -f
+                --format" ;;
+        print-owners)
+            echo "-h --help -t --type -m --matching -f --format" ;;
+        print-packages)
+            echo "-h --help -r --repository -c --category" ;;
+        print-repositories)
+            echo "-h --help --format" ;;
+        print-resolution-required-confirmations)
+            echo "-h --help --unpackaged-repository-params" ;;
+        print-spec)
+            echo "-h --help --package --slot --in-repository --from-repository
+                --installable-to-repository --installed-at-path
+                --installable-to-path --package-part --category-part
+                --version-requirement --version-requirements-mode
+                --additional-requirement" ;;
+        print-unmanaged-files)
+            echo "-h --help -r --root" ;;
+        print-unused-distfiles)
+            echo "-h --help -i --include" ;;
+        resume)
+            echo "-h --help -r --retry-failed +r --no-retry-failed -R
+                --retry-skipped +R --no-retry-skipped -s --skip-failed +s
+                --no-skip-failed -C --continue-on-failure --resume-file
+                --no-resume-file -f --fetch +f --no-fetch -J --fetch-jobs
+                --skip-phase --abort-at-phase --skip-until-phase
+                --change-phases-for --display-resolution-program
+                --graph-jobs-resolution-program --execute-resolution-program
+                --perform-program --update-world-program --graph-program" ;;
+        search)
+            echo "-h --help -a --all-versions +a --no-all-versions -v --visible +v
+                --no-visible -m --matching -t --type -C --case-sensitive +C
+                --no-case-sensitive -& --and +& --no-and -! --not +! --no-not -k
+                --key -n --name +n --no-name -d --description +d
+                --no-description -e --enabled-only +e --no-enabled-only --index" ;;
+        show)
+            echo "-h --help -t --type -n --no-keys +n --no-no-keys -c
+                --complex-keys +c --no-complex-keys -i --internal-keys +i
+                --no-internal-keys -s --significant-keys-only +s
+                --no-significant-keys-only -k --key -d --description-keys +d
+                --no-description-keys -f --flat +f --no-flat -r --raw-names +r
+                --no-raw-names -1 --one-version +1 --no-one-version -a
+                --all-versions +a --no-all-versions -0 --no-versions +0
+                --no-no-versions -R --repository-at-a-time +R
+                --no-repository-at-a-time" ;;
+        sync)
+            echo "-h --help --sequential -s --source -r --revision" ;;
+        update-world)
+            echo "-h --help --verbose --no-verbose -r --remove +r --no-remove -l
+                --if-nothing-left +l --no-if-nothing-left -s --set +s --no-set" ;;
+        resolve)
+            echo "${__cave_resolve_options}" ;;
+        purge)
+            echo "${__cave_resolve_options}" ;;
+        uninstall)
+            echo "-a --all-versions +a --no-all-versions ${__cave_resolve_options}" ;;
+    esac
 }
 
-__cave_enum_value() {
-    local w c v enum="${1}"
-    for (( c=COMP_CWORD; c > 1; c-- )) ; do
-        w="${COMP_WORDS[c]}"
-        if [[ "${w}" =~ ^${enum}$ ]] ; then
-            v="${COMP_WORDS[c+1]}"
-            break;
-        fi
-    done
-
-    echo "${v}"
-}
+__cave_phases="fetch_extra killold init setup unpack prepare configure compile
+    test test_expensive install strip preinst merge prerm postrm postinst tidyup"
 
 __cave_compgen() {
     COMPREPLY=( $(compgen -W "$*" -- "${cur}") )
+    # cur may contain a ':' (e.g. '-E paludis:'), which readline treats as
+    # a word break
+    __ltrim_colon_completions "${cur}"
+}
+
+# cave prints configuration warnings on stderr; keep them off the terminal
+__cave_list() {
+    cave "$@" 2>/dev/null
+}
+
+__cave_packages() {
+    __cave_compgen "$(__cave_list print-packages)"
+}
+
+__cave_repositories() {
+    __cave_compgen "$(__cave_list print-repositories)"
+}
+
+# Sets the 'cmd' and 'cmd_index' variables of the caller to the cave
+# subcommand on the command line, skipping global options and their values.
+__cave_find_cmd() {
+    local c skip=
+
+    for (( c=1; c < cword; c++ )) ; do
+        if [[ -n ${skip} ]] ; then
+            skip=
+            continue
+        fi
+        case "${words[c]}" in
+            -E|--environment|-L|--log-level|-c|--colour|--color) skip=1 ;;
+            -*) ;;
+            *) cmd="${words[c]}"; cmd_index=${c}; return ;;
+        esac
+    done
 }
 
 __cave_global() {
     case "${prev}" in
-        --log-level)
+        -L|--log-level)
             __cave_compgen "debug qa warning silent"
             ;;
-        --environment|-E)
+        -E|--environment)
             __cave_compgen "paludis: portage:"
             ;;
+        -c|--colour|--color)
+            __cave_compgen "auto yes no"
+            ;;
         *)
-            __cave_compgen "$(cave print-commands -a) -E --environment --log-level"
+            if [[ "${cur}" == -* ]] ; then
+                __cave_compgen "-E --environment -L --log-level -c --colour -h --help -v --version"
+            else
+                __cave_compgen "$(__cave_list print-commands -a)"
+            fi
             ;;
     esac
 }
 
-__cave_help() {
-    # only complete once
-    if [[ "${prev}" == "help" ]] ; then
-        __cave_compgen "$(cave print-commands -a) -a --all -h --help"
-    fi
+# Completes file names, or directory names with -d. Succeeds even if none
+# match, unlike _filedir, so that the option isn't taken as one that
+# __cave_value doesn't know.
+__cave_filedir() {
+    _filedir "$@"
+    return 0
 }
 
-__cave_sync() {
-    __cave_compgen "$(cave print-repositories) --sequential -h --help"
-}
+# Each __cave_value_* function completes the value of the option in
+# ${prev}, returning non-zero if ${prev} is not an option it knows about.
 
-__cave_show() {
-    local type="$(__cave_enum_value '--type|-t')"
-    case "${prev}" in
-        --type|-t)
-            __cave_compgen "auto repository set wildcard package"
-            ;;
-        *)
-            case "${cur}" in
-                -*)
-                    __cave_compgen "--type -t --complex-keys -c --internal-keys -i --flat -f --raw-names -r --help"
-                    ;;
-                *)
-                    case "${type}" in
-                        repository)
-                            __cave_compgen "$(cave print-repositories)"
-                            ;;
-                        set)
-                            __cave_compgen "$(cave print-sets)"
-                            ;;
-                        package)
-                            __cave_compgen "$(cave print-packages)"
-                            ;;
-                        auto|wildcard|*)
-                            # TODO: provide reasonable completions for 'spec' here
-                            COMPREPLY=()
-                            ;;
-                    esac
-                    ;;
-            esac
-            ;;
-    esac
-}
-
-__cave_resolve_options="-h --help
-        -x --execute --no-execute
-        -z --lazy --no-lazy
-        -c --complete --no-complete
-        -e --everything --no-everything
-        -U --permit-uninstall
-        -d --permit-downgrade
-        -o --permit-old-version
-        -K --keep-targets
-        -k --keep
-        -R --reinstall-scm
-        -w --with
-        -W --without
-        -S --target-slots
-        -s --slots
-        -D --follow-installed-build-dependencies --no-follow-installed-build-dependencies
-        -n --no-follow-installed-dependencies --no-no-follow-installed-dependencies
-        -0 --no-dependencies-from
-        -! --no-blockers-from
-        --suggestions
-        --recommendations
-        -t --take
-        -T --take-from
-        -i --ignore
-        -I --ignore-from
-        -F --favour
-        -A --avoid
-        -p --preset
-        -b --create-binaries
-        -B --no-binaries-for
-        -/ --install-to-root --no-install-to-root
-        -2 --chroot-path
-        -4 --cross-host
-        --dump --no-dump
-        --dump-restarts --no-dump-restarts
-        -1 --preserve-world --no-preserve-world
-        -C --continue-on-failure
-        --skip-phase
-        --abort-at-phase
-        --skip-until-phase
-        --change-phases-for
-        --show-option-descriptions
-        --show-descriptions
-        -X --explain
-        --show-all-jobs --no-show-all-jobs
-        --display-resolution-program
-        --execute-resolution-program
-        --perform-program
-        --update-world-program"
-
-__cave_resolve() {
+__cave_value_resolution() {
     case "${prev}" in
         -K|--keep-targets)
-            __cave_compgen "auto never if-transient if-same if-same-version if-possible"
+            __cave_compgen "auto never if-transient if-same-metadata if-same if-same-version if-possible"
             ;;
         -k|--keep)
-            __cave_compgen "never if-transient if-same if-same-version if-possible"
+            __cave_compgen "never if-transient if-same-metadata if-same if-same-version if-possible"
             ;;
         -R|--reinstall-scm)
             __cave_compgen "always daily weekly never"
-            ;;
-        -w|--with|-W|--without)
-            __cave_compgen "$(cave print-packages)"
             ;;
         -S|--target-slots|-s|--slots)
             __cave_compgen "best-or-installed installed-or-best all best"
@@ -165,98 +283,396 @@ __cave_resolve() {
         --suggestions|--recommendations)
             __cave_compgen "ignore display take"
             ;;
+        --promote-binaries)
+            __cave_compgen "never if-same"
+            ;;
+        -m|--make)
+            __cave_compgen "auto install binaries chroot cross-compile"
+            ;;
+        -M|--make-dependencies)
+            __cave_compgen "auto runtime all none"
+            ;;
+        -/|--dependencies-to-slash)
+            __cave_compgen "all runtime build none"
+            ;;
+        -2|--chroot-path)
+            __cave_filedir -d
+            ;;
+        -4|--cross-host)
+            COMPREPLY=()
+            ;;
+        -[UdoPurlDwW0tTiIFApHNELb]|'-!'|--permit-@(uninstall|downgrade|old-version)|--purge|\
+        --no-restarts-for|--uninstalls-may-break|--remove-if-dependent|\
+        --less-restrictive-remove-blockers|--reinstall-dependents-of|--with|--without|\
+        --no-@(dependencies|blockers)-from|--@(take|ignore)?(-from)|\
+        --@(favour|avoid)?(-matching)|--preset|--hide|--not-usable|--early|--late|\
+        --via-binary)
+            __cave_packages
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+__cave_value_execution() {
+    case "${prev}" in
         -C|--continue-on-failure)
             __cave_compgen "never if-satisfied if-independent always"
             ;;
-        --change-phases-for)
-            __cave_compgen "all first last"
+        --resume-file)
+            __cave_filedir
             ;;
+        -J|--fetch-jobs|--world-specs|--removed-if-dependent-names)
+            COMPREPLY=()
+            ;;
+        --skip-phase|--abort-at-phase|--skip-until-phase)
+            __cave_compgen "${__cave_phases}"
+            ;;
+        --change-phases-for)
+            __cave_compgen "all first !first last !last targets !targets"
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+__cave_value_display() {
+    case "${prev}" in
         --show-option-descriptions)
             __cave_compgen "none new changed all"
             ;;
         --show-descriptions)
             __cave_compgen "none new all"
             ;;
-        --skip-phase|--abort-at-phase|--skip-until-phase)
-            __cave_compgen "fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup"
-            ;;
-        -[UdawW0!tTiIFApBX]|--@(permit-@(uninstall|downgrade|any-version)|with?(out)|no-@(dependencies|blockers)-from|@(take|ignore)?(-from)|favor|avoid|preset|no-binaries-for|explain))
-            # TODO: better completion here
-            COMPREPLY=()
-            ;;
-        --@(@(display|execute)-resolution|perform|update-world)-program)
-            _filedir
+        -X|--explain)
+            __cave_packages
             ;;
         *)
-            case "${cur}" in
-                -*)
-                    __cave_compgen "${__cave_resolve_options}"
-                    ;;
-                *)
-                    __cave_compgen "${__cave_resolve_options}
-                        $(cave print-packages)
-                        $(cave print-sets)"
-                    ;;
-            esac
+            return 1
             ;;
     esac
 }
 
-__cave_import_options="${__cave_resolve_options}
-    -l --location
-    -u --install-under
-    -r --rewrite-uids-over-to-root
-    -D --description
-    -B --build-dependency
-    -R --run-dependency
-    -P --preserve-metadata"
-
-__cave_import() {
+__cave_value_graph_jobs() {
     case "${prev}" in
-        -l|--location|-u|--install-under)
-            _filedir
+        --graph-jobs-basename)
+            __cave_filedir
             ;;
-        -r|--rewrite-uids-over-to-root)
-            _uids
-            ;;
-        -D|--description)
+        --graph-jobs-format)
             COMPREPLY=()
             ;;
-        -B|--build-dependency|-R|--run-dependency|-P|--preserve-metadata)
-            __cave_compgen "$(cave print-packages)"
+        *)
+            return 1
             ;;
-        -*)
-            # all the other options are the same as with __cave_resolve
-            __cave_resolve
+    esac
+}
+
+__cave_value_program() {
+    case "${prev}" in
+        --@(display-resolution|graph-jobs-resolution|execute-resolution|perform|update-world|graph)-program)
+            __cave_filedir
+            ;;
+        --unpackaged-repository-params)
+            COMPREPLY=()
             ;;
         *)
-            case "${cur}" in
-                -*)
-                    __cave_compgen "${__cave_import_options}"
-                    ;;
-                *)
-                    # TODO: make this more correct (only one package
-                    # name, then version, then slot)
-                    __cave_compgen "${__cave_import_options}
-                        $(cave print-packages)"
-                    ;;
+            return 1
+            ;;
+    esac
+}
+
+__cave_value_resolve() {
+    __cave_value_resolution || __cave_value_execution || __cave_value_display ||
+        __cave_value_graph_jobs || __cave_value_program
+}
+
+__cave_value() {
+    case "${cmd}" in
+        resolve|purge|uninstall|resolve-args)
+            __cave_value_resolve
+            ;;
+        resume|execute-resolution)
+            __cave_value_execution || __cave_value_program
+            ;;
+        display-resolution)
+            __cave_value_display || __cave_value_program
+            ;;
+        graph-jobs)
+            __cave_value_graph_jobs || __cave_value_program
+            ;;
+        print-resolution-required-confirmations)
+            __cave_value_program
+            ;;
+        perform)
+            case "${prev}" in
+                --destination) __cave_repositories ;;
+                --replacing) __cave_packages ;;
+                --config-protect) __cave_filedir ;;
+                --output-exclusivity) __cave_compgen "exclusive with-others background" ;;
+                --skip-phase|--abort-at-phase|--skip-until-phase) __cave_compgen "${__cave_phases}" ;;
+                --x-of-y|--unpackaged-repository-params) COMPREPLY=() ;;
+                *) return 1 ;;
             esac
+            ;;
+        import)
+            case "${prev}" in
+                -l|--location|-u|--install-under) __cave_filedir -d ;;
+                -s|--strip|-p|--preserve-work) __cave_compgen "config always never" ;;
+                -B|--build-dependency|-R|--run-dependency) __cave_packages ;;
+                -r|--rewrite-ids-over-to-root|-D|--description) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        show)
+            case "${prev}" in
+                -t|--type) __cave_compgen "auto repository set wildcard package" ;;
+                -k|--key) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        sync)
+            case "${prev}" in
+                -s|--source|-r|--revision) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        search|find-candidates|match)
+            case "${prev}" in
+                -t|--type) __cave_compgen "text exact regex" ;;
+                -m|--matching) __cave_packages ;;
+                --index) __cave_filedir ;;
+                -k|--key|--name-description-substring) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        owner|print-owners)
+            case "${prev}" in
+                -t|--type) __cave_compgen "auto basename full partial" ;;
+                -m|--matching) __cave_packages ;;
+                -f|--format) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        fix-cache)
+            case "${prev}" in
+                -r|--repository) __cave_repositories ;;
+                *) return 1 ;;
+            esac
+            ;;
+        fix-linkage)
+            case "${prev}" in
+                -l|--library) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        generate-metadata|mirror)
+            case "${prev}" in
+                -m|--matching) __cave_packages ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-ids)
+            case "${prev}" in
+                -m|--matching) __cave_packages ;;
+                -s|--supporting) __cave_compgen "install uninstall pretend config fetch pretend-fetch info" ;;
+                -M|--with-mask) __cave_compgen "none any user unaccepted repository unsupported" ;;
+                -f|--format) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-best-version)
+            case "${prev}" in
+                -f|--format) __cave_compgen "full spec name version name-version" ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-id-contents)
+            case "${prev}" in
+                -t|--type) __cave_compgen "all file dir sym other" ;;
+                --format) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-packages)
+            case "${prev}" in
+                -r|--repository) __cave_repositories ;;
+                -c|--category) __cave_compgen "$(__cave_list print-categories)" ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-categories)
+            case "${prev}" in
+                --repository) __cave_repositories ;;
+                --containing) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-repositories)
+            case "${prev}" in
+                --format) __cave_compgen "$(__cave_list print-repository-formats)" ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-checksum)
+            case "${prev}" in
+                -f|--file) __cave_filedir ;;
+                -t|--text) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-spec)
+            case "${prev}" in
+                --@(in|from|installable-to)-repository) __cave_repositories ;;
+                --installed-at-path|--installable-to-path) __cave_filedir -d ;;
+                --version-requirements-mode) __cave_compgen "default and or" ;;
+                --package|--slot|--package-part|--category-part|--version-requirement|--additional-requirement)
+                    COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-unmanaged-files)
+            case "${prev}" in
+                -r|--root) __cave_filedir -d ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-unused-distfiles)
+            case "${prev}" in
+                -i|--include) __cave_repositories ;;
+                *) return 1 ;;
+            esac
+            ;;
+        print-dependent-ids|print-id-*|print-@(environment|repository)-metadata)
+            case "${prev}" in
+                -f|--format|--raw-name|--human-name|--variable-name) COMPREPLY=() ;;
+                *) return 1 ;;
+            esac
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+# Sets npos to the position of the word being completed among the
+# subcommand's non-option arguments. Only for subcommands whose options all
+# are switches, as an option's value would be counted.
+__cave_count_positionals() {
+    local c
+    npos=1
+    for (( c=cmd_index+1; c < cword; c++ )) ; do
+        [[ "${words[c]}" == [-+]* ]] || (( npos++ ))
+    done
+}
+
+# Completes a non-option argument, returning non-zero if the command
+# takes none (or no more), so that options are offered instead.
+__cave_positional() {
+    local c npos type
+
+    case "${cmd}" in
+        help|print-set|sync-protocol-options)
+            __cave_count_positionals
+            (( npos == 1 )) || return 1
+            case "${cmd}" in
+                help) __cave_compgen "$(__cave_list print-commands -a)" ;;
+                print-set) __cave_compgen "$(__cave_list print-sets)" ;;
+                sync-protocol-options) __cave_compgen "$(__cave_list print-sync-protocols)" ;;
+            esac
+            ;;
+        sync|print-repository-metadata)
+            __cave_repositories
+            ;;
+        print-checksum)
+            # a single algorithm; -f and -t take a value
+            for (( c=cmd_index+1; c < cword; c++ )) ; do
+                case "${words[c]}" in
+                    -f|--file|-t|--text) (( c++ )) ;;
+                    [-+]*) ;;
+                    *) return 1 ;;
+                esac
+            done
+            __cave_compgen "$(__cave_list print-checksum-algorithms)"
+            ;;
+        owner|print-owners|manage-search-index)
+            __cave_filedir
+            ;;
+        perform)
+            for (( c=cmd_index+1; c < cword; c++ )) ; do
+                if [[ "${words[c]}" == @(config|fetch|info|install|pretend|pretend-fetch|uninstall) ]] ; then
+                    __cave_packages
+                    return
+                fi
+            done
+            __cave_compgen "config fetch info install pretend pretend-fetch uninstall"
+            ;;
+        resolve|update-world)
+            __cave_compgen "$(__cave_list print-packages) $(__cave_list print-sets)"
+            ;;
+        show)
+            type=auto
+            for (( c=cmd_index+1; c < cword; c++ )) ; do
+                case "${words[c]}" in
+                    -t|--type) (( c + 1 < cword )) && type=${words[c+1]} ;;
+                    # cave takes a one-letter value attached, as in -tr
+                    -t?) type=${words[c]#-t} ;;
+                esac
+            done
+            case "${type}" in
+                r|repository) __cave_repositories ;;
+                s|set) __cave_compgen "$(__cave_list print-sets)" ;;
+                p|package|w|wildcard) __cave_packages ;;
+                *) __cave_compgen "$(__cave_list print-packages) $(__cave_list print-sets) $(__cave_list print-repositories)" ;;
+            esac
+            ;;
+        digest)
+            __cave_count_positionals
+            case "${npos}" in
+                1) __cave_packages ;;
+                2) __cave_repositories ;;
+                *) return 1 ;;
+            esac
+            ;;
+        config|contents|executables|has-version|import|info|match|print-best-version|\
+        print-dependent-ids|print-id-*|print-spec|size|uninstall|verify)
+            __cave_packages
+            ;;
+        *)
+            return 1
             ;;
     esac
 }
 
 _cave() {
-    local cmd=`__cave_find_cmd` prev=`_get_pword 2>/dev/null || echo ${COMP_WORDS[COMP_CWORD-1]}` cur=`_get_cword`
+    local cur prev words cword cmd cmd_index c
+    _init_completion -n : || return
 
-    COMPREPLY=()
+    __cave_find_cmd
 
     if [[ -z "${cmd}" ]] ; then
         __cave_global
+        return
+    fi
+
+    # import and fix-linkage pass anything after a '--' on to resolve
+    if [[ "${cmd}" == @(import|fix-linkage) ]] ; then
+        for (( c=cmd_index+1; c < cword; c++ )) ; do
+            [[ "${words[c]}" == -- ]] && cmd=resolve-args
+        done
+    fi
+
+    __cave_value && return
+
+    if [[ "${cur}" != [-+]* ]] && __cave_positional ; then
+        return
+    fi
+
+    if [[ "${cmd}" == resolve-args ]] ; then
+        __cave_compgen "${__cave_resolve_options}"
     else
-        if [[ "$(type -t "__cave_${cmd}")" == "function" ]] ; then
-            "__cave_${cmd}"
-        fi
+        __cave_compgen "$(__cave_options "${cmd}")"
     fi
 }
 complete -F _cave cave
-
