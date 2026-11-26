@@ -67,7 +67,7 @@ _cave()
     'print-repositories:Prints a list of repositories'
     'print-repository-formats:Prints a list of available repository formats'
     'print-repository-metadata:Prints repository metadata'
-    'print-set:Prints a list of known sets'
+    'print-set:Prints the contents of a set'
     'print-sets:Prints a list of sets'
     'print-spec:Prints a dependency specification'
     'print-sync-protocols:Prints a list of sync protocols'
@@ -302,7 +302,10 @@ _cave_cmd_import()
     '(--description -D)'{--description,-D}'[Specify a description for the package]:Description: ' \
     '*'{--build-dependency,-B}'[Specify a build dependency]:Package: ' \
     '*'{--run-dependency,-R}'[Specify a run dependency]:Package: ' \
-    '(--preserve-metadata -P --no-preserve-metadata +P)'{--preserve-metadata,-P,--no-preserve-metadata,+P}'[If replacing a package previously installed using this command, copy its description and dependencies]'
+    '(--preserve-metadata -P --no-preserve-metadata +P)'{--preserve-metadata,-P,--no-preserve-metadata,+P}'[If replacing a package previously installed using this command, copy its description and dependencies]' \
+    ':package name:_cave_packages' \
+    '::version: ' \
+    '::slot: '
 }
 
 (( ${+functions[_cave_cmd_info]} )) ||
@@ -310,7 +313,7 @@ _cave_cmd_info()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '*::arg:->cave_commands' && return
+    '*:package depspec:_cave_packages' && return 0
 }
 
 (( ${+functions[_cave_cmd_manage-search-index]} )) ||
@@ -326,7 +329,9 @@ _cave_cmd_manage-search-index()
 _cave_cmd_match()
 {
   _arguments -s : \
-    ${_cave_match_arguments[@]}
+    ${_cave_match_arguments[@]} \
+    ':package depspec:_cave_packages' \
+    '*:pattern: ' && return 0
 }
 
 (( ${+functions[_cave_cmd_mirror]} )) ||
@@ -470,7 +475,8 @@ _cave_cmd_print-dependent-ids()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--format -f)'{--format,-f}'[Select the output format]:output format: '
+    '(--format -f)'{--format,-f}'[Select the output format]:output format: ' \
+    ':package depspec:_cave_packages' && return 0
 }
 
 (( ${+functions[_cave_cmd_print-environment-metadata]} )) ||
@@ -635,7 +641,8 @@ _cave_cmd_print-set()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--expand -x --no-expand +x)'{--expand,-x,--no-expand,+x}'[Expand set contents recursively]'
+    '(--expand -x --no-expand +x)'{--expand,-x,--no-expand,+x}'[Expand set contents recursively]' \
+    ':set:_cave_sets' && return 0
 }
 
 (( ${+functions[_cave_cmd_print-sets]} )) ||
@@ -901,7 +908,8 @@ _cave_cmd_update-world()
 _cave_cmd_verify()
 {
   _arguments -s : \
-    '(--help -h)'{--help,-h}'[Display help messsage]'
+    '(--help -h)'{--help,-h}'[Display help messsage]' \
+    ':package depspec:_cave_packages' && return 0
 }
 
 (( ${+functions[_cave_algorithms]} )) ||
@@ -921,6 +929,13 @@ _cave_categories() {
 (( ${+functions[_cave_packages]} )) ||
 _cave_packages() {
   :
+}
+
+(( ${+functions[_cave_sets]} )) ||
+_cave_sets() {
+  local -a _cave_sets
+  _cave_sets=( $(cave print-sets) )
+  _describe -t set 'set' _cave_sets
 }
 
 (( ${+functions[_cave_protocols]} )) ||
