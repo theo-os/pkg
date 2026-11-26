@@ -196,22 +196,52 @@ __cave_options() {
 __cave_phases="fetch_extra killold init setup unpack prepare configure compile
     test test_expensive install strip preinst merge prerm postrm postinst tidyup"
 
-# Sets COMPREPLY to the whitespace-separated words in "$*" that start with
+# Adds to COMPREPLY the whitespace-separated words in "$*" that start with
 # ${cur}. Not `compgen -W`, which expands each word, so a name containing
 # $(...) would run it, and a set name such as base* would match files.
-__cave_compgen() {
+# If no '/' has been typed, cat/pkg names also match on pkg, so that `pal`
+# offers sys-apps/paludis, and `vi` app-editors/vim as well as virtual/*;
+# the full name replaces the word, as cave can't resolve a bare name that
+# is in more than one category. Sets bare_matched, which callers declare,
+# if any matched on pkg.
+__cave_match() {
     local IFS=$' \t\n' w
     local -a all
 
     read -r -d '' -a all <<< "$*"
-    COMPREPLY=()
     for w in "${all[@]}" ; do
         [[ "${w}" == "${cur}"* ]] && COMPREPLY+=( "${w}" )
     done
 
+    if [[ -n "${cur}" && "${cur}" != */* ]] ; then
+        # names have a single '/', so */cur* is a match on pkg
+        for w in "${all[@]}" ; do
+            [[ "${w}" == */"${cur}"* && "${w}" != "${cur}"* ]] &&
+                COMPREPLY+=( "${w}" ) && bare_matched=1
+        done
+    fi
+}
+
+__cave_match_done() {
+    # When several match and some matched on pkg, readline would replace
+    # the word with their common prefix (e.g. app- for rpm), which needn't
+    # start with what was typed. An empty match makes that prefix empty, so
+    # the word is kept and the matches are listed.
+    if [[ -n ${bare_matched} ]] && (( ${#COMPREPLY[@]} > 1 )) ; then
+        COMPREPLY+=( "" )
+    fi
     # cur may contain a ':' (e.g. '-E paludis:'), which readline treats as
     # a word break
     __ltrim_colon_completions "${cur}"
+}
+
+# Sets COMPREPLY to the words in "$*" that match ${cur}, as __cave_match.
+__cave_compgen() {
+    local bare_matched=
+
+    COMPREPLY=()
+    __cave_match "$*"
+    __cave_match_done
 }
 
 declare -gA __cave_list_cache=() __cave_list_time=()
@@ -345,13 +375,14 @@ __cave_list() {
 # Completes from what one or more cave listing commands print, each given
 # as a single argument, e.g. __cave_compgen_lists print-packages print-sets
 __cave_compgen_lists() {
-    local c all=
+    local c bare_matched=
 
+    COMPREPLY=()
     for c in "$@" ; do
         __cave_list ${c}
-        all+=" ${__cave_reply}"
+        __cave_match "${__cave_reply}"
     done
-    __cave_compgen "${all}"
+    __cave_match_done
 }
 
 __cave_packages() {
