@@ -921,17 +921,135 @@ _cave_cmd_verify()
     ':package depspec:_cave_packages' && return 0
 }
 
-# Fills the array named by $1 with the lines `cave $2...` prints.  cave's
-# configuration warnings go to stderr, so keep them off the terminal.
+# Sets ttl to CAVE_COMPLETION_CACHE_TTL or, by default, to a day, as
+# _cave_list_changed sees a sync by the names cache it regenerates, or to
+# five minutes if there is no names cache.  0 disables the cache.  A sync
+# of a repository without a names cache (Gentoo's default) goes unseen,
+# though, if another repository has one.
+(( ${+functions[_cave_list_ttl]} )) ||
+_cave_list_ttl() {
+  local -a names
+  ttl=${CAVE_COMPLETION_CACHE_TTL-}
+  [[ ${ttl} == <-> ]] && return
+  names=( /var/cache/paludis/names/*/_VERSION_(N[1]) )
+  (( $#names )) && ttl=86400 || ttl=300
+}
+
+# Sets conf to the configuration directory cave reads.
+(( ${+functions[_cave_list_conf]} )) ||
+_cave_list_conf() {
+  conf=${PALUDIS_HOME:-$HOME}/.paludis
+  [[ -e ${conf} ]] || conf=/etc/paludis
+}
+
+# Sets dir to where cave's lists are kept on disk, so that a new shell
+# needn't list them again, one directory per configuration, as the lists
+# depend on it, if the use-cache style is set, or else to nothing.  Nor if
+# writing there failed before, so that the lists are kept in memory
+# instead, or if it, or the directory it would go in, isn't ours: root,
+# keeping a user's $HOME under sudo, mustn't complete from or write to
+# that user's files.
+(( ${+functions[_cave_list_dir]} )) ||
+_cave_list_dir() {
+  local d conf
+  dir=
+  (( ${+_cave_list_nodisk} )) && return
+  zstyle -t ":completion:${curcontext}:" use-cache || return
+  zstyle -s ":completion:${curcontext}:" cache-path dir
+  _cave_list_conf
+  dir=${dir:-${ZDOTDIR:-$HOME}/.zcompcache}/cave-completion/${conf//\//%}
+  d=${dir}
+  while [[ ! -e ${d} && ${d} == */* ]]; do
+    d=${d%/*}
+  done
+  [[ -d ${d} && -O ${d} ]] || dir=
+}
+
+# Succeeds if anything that changes what cave lists has changed since
+# $1 seconds into the epoch: the names cache, which `cave sync`
+# regenerates, the repository and set configuration, or cave itself.
+(( ${+functions[_cave_list_changed]} )) ||
+_cave_list_changed() {
+  local conf age=$(( EPOCHSECONDS - $1 + 1 ))
+  local -a changed
+  _cave_list_conf
+  changed=(
+    /var/cache/paludis/names/*/_VERSION_(Nms-${age})
+    ${conf}/{repositories,sets}{,/*}(Nms-${age})
+    ${commands[cave]}(Nms-${age})
+  )
+  (( $#changed ))
+}
+
+# Succeeds if what `cave $1` prints is cached and current, and puts it
+# in _cave_list_cache, reading it from disk if another shell listed it.
+# Uses the caller's dir and ttl.
+(( ${+functions[_cave_list_load]} )) ||
+_cave_list_load() {
+  local key=$1 file=${dir:+${dir}/${1// /_}} t
+  local -a lines
+  if [[ -n ${file} ]]; then
+    [[ -f ${file} && -O ${file} ]] && read -r t <${file} || return
+  else
+    (( ${+_cave_list_cache[${key}]} )) || return
+    t=${_cave_list_time[${key}]}
+  fi
+  [[ ${t} == <1-> ]] && (( EPOCHSECONDS - t < ttl )) &&
+    ! _cave_list_changed ${t} || return
+  if [[ -n ${file} && ${_cave_list_time[${key}]-} != ${t} ]]; then
+    lines=( "${(@f)$(<${file})}" )
+    _cave_list_cache[${key}]=${(F)lines[2,-1]}
+    _cave_list_time[${key}]=${t}
+  fi
+}
+
+# Caches $2, what `cave $1` printed, in memory and, if the caller's dir is
+# set, on disk.  Uses the caller's now, from before cave ran, so that a
+# change while it ran is seen.
+(( ${+functions[_cave_list_store]} )) ||
+_cave_list_store() {
+  local file=${dir:+${dir}/${1// /_}}
+  _cave_list_cache[$1]=$2
+  _cave_list_time[$1]=${now}
+  [[ -n ${file} ]] || return 0
+  # write a new file and rename it over the old one, so that other shells
+  # never read half a list
+  ( umask 077 && mkdir -p ${dir} &&
+      print -rn -- ${now}$'\n'$2 >| ${file}.$$ &&
+      mv -f ${file}.$$ ${file} ) 2>/dev/null || typeset -g _cave_list_nodisk=1
+}
+
+# Fills the array named by $1 with the lines `cave $2...` prints.  Listing
+# packages takes the best part of a second, so output is cached in memory
+# and, with the use-cache style, on disk, until something it comes from
+# changes (see _cave_list_changed), or for at most CAVE_COMPLETION_CACHE_TTL
+# seconds (see _cave_list_ttl).  cave's configuration warnings go to stderr,
+# so keep them off the terminal.
 (( ${+functions[_cave_list]} )) ||
 _cave_list() {
-  local __cave_out
+  typeset -gA _cave_list_cache _cave_list_time
+  local key="${(j: :)@[2,-1]}" ttl dir= now __cave_out
+  _cave_list_ttl
+  zmodload -F zsh/datetime p:EPOCHSECONDS
+  now=${EPOCHSECONDS}
+  (( ttl )) && _cave_list_dir
+
   # _arguments runs the actions for operands on a word that starts with -
   # or +, too, when it is completing an option.  No name that cave lists
-  # starts with -, and a + far more often starts an option than a
-  # category or set name, so don't run cave for either.
-  [[ ${PREFIX}${SUFFIX} == [-+]* ]] && return
-  __cave_out="$(cave "${@[2,-1]}" 2>/dev/null)"
+  # starts with -, though a category or set may start with +, so offer
+  # what is cached, but don't run cave for it.
+  if [[ ${PREFIX}${SUFFIX} == [-+]* ]]; then
+    __cave_out=${_cave_list_cache[${key}]-}
+  elif (( ttl )) && _cave_list_load ${key}; then
+    __cave_out=${_cave_list_cache[${key}]}
+  # don't cache or offer a failure's output, such as from a broken
+  # configuration that is about to be fixed
+  elif __cave_out="$(cave "${@[2,-1]}" 2>/dev/null)"; then
+    _cave_list_store ${key} "${__cave_out}"
+  else
+    __cave_out=
+  fi
+
   set -A "$1" ${(f)__cave_out}
 }
 
