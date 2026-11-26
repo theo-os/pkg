@@ -241,6 +241,7 @@ _cave_cmd_fix-cache()
 (( ${+functions[_cave_cmd_fix-linkage]} )) ||
 _cave_cmd_fix-linkage()
 {
+  _cave_resolve_passthrough && return
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--execute -x --no-execute +x)'{--execute,-x,--no-execute,+x}'[Execute the suggested actions]' \
@@ -292,6 +293,7 @@ _cave_cmd_help()
 (( ${+functions[_cave_cmd_import]} )) ||
 _cave_cmd_import()
 {
+  _cave_resolve_passthrough && return
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--execute -x --no-execute +x)'{--execute,-x,--no-execute,+x}'[Execute the suggested actions]' \
@@ -1087,6 +1089,18 @@ _cave_sets() {
 (( ${+functions[_cave_packages_or_sets]} )) ||
 _cave_packages_or_sets() {
   _alternative 'packages:package:_cave_packages' 'sets:set:_cave_sets'
+}
+
+# import and fix-linkage pass anything after a '--' on to resolve.  Returns
+# non-zero if the word being completed comes before any '--'.
+(( ${+functions[_cave_resolve_passthrough]} )) ||
+_cave_resolve_passthrough() {
+  local i=${words[(i)--]}
+  (( i < CURRENT )) || return 1
+  # keep the '--' as words[1], where _arguments expects the command name
+  shift $(( i - 1 )) words
+  (( CURRENT -= i - 1 ))
+  _arguments -s : ${_cave_resolve_arguments[@]}
 }
 
 # What `cave show` takes depends on --type; auto means any of them.
