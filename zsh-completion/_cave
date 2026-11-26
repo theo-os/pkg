@@ -149,7 +149,7 @@ _cave_cmd_display-resolution()
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--show-option-descriptions[Whether to display descriptions for package options]:Which:((none new changed all))' \
     '--show-descriptions[Whether to display package descriptions]:When:((none new all))' \
-    '*'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec: ' \
+    '*'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec:_cave_packages' \
     '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: '
 }
 
@@ -201,7 +201,7 @@ _cave_cmd_generate-metadata()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec: '
+    '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec:_cave_packages'
 }
 
 _cave_match_arguments=(
@@ -223,7 +223,7 @@ _cave_cmd_find-candidates()
     ${_cave_match_arguments[@]} \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     '(--visible -v --no-visible +v)'{--visible,-v,--no-visible,+v}'[Search only in visible (not masked) versions of packages]' \
-    '*'{--matching,-m}'[Search only in packages matching the supplied specification]:Spec: ' \
+    '*'{--matching,-m}'[Search only in packages matching the supplied specification]:Spec:_cave_packages' \
     '--name-description-substring[Candidates whose name or description does not include the specified string as a substring may be omitted]:Substring: ' \
     '--index[Use the specified index file]:file:_files'
 }
@@ -301,8 +301,8 @@ _cave_cmd_import()
     '(--strip -s)'{--strip,-s}'[Specify whether to strip and split objects being installed]:When:((config c always a never n))' \
     '(--preserve-work -p)'{--preserve-work,-p}'[Specify whether to avoid carrying out destructive merge actions]:When:((config c always a never n))' \
     '(--description -D)'{--description,-D}'[Specify a description for the package]:Description: ' \
-    '*'{--build-dependency,-B}'[Specify a build dependency]:Package: ' \
-    '*'{--run-dependency,-R}'[Specify a run dependency]:Package: ' \
+    '*'{--build-dependency,-B}'[Specify a build dependency]:Package:_cave_packages' \
+    '*'{--run-dependency,-R}'[Specify a run dependency]:Package:_cave_packages' \
     '(--preserve-metadata -P --no-preserve-metadata +P)'{--preserve-metadata,-P,--no-preserve-metadata,+P}'[If replacing a package previously installed using this command, copy its description and dependencies]' \
     ':package name:_cave_packages' \
     '::version: ' \
@@ -340,7 +340,7 @@ _cave_cmd_mirror()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec: '
+    '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec:_cave_packages'
 }
 
 (( ${+functions[_cave_cmd_owner]} )) ||
@@ -357,7 +357,7 @@ _cave_cmd_owner()
                                                                              partial\:"Partial match"
                                                                                    p\:"Partial match"))' \
     '(--dereference -d --no-dereference +d)'{--dereference,-d,--no-dereference,+d}'[If the pattern is a path that exists and is a symbolic link, dereference it recursively, and then search for the real path]' \
-    '*'{--matching,-m}'[Show only IDs matching this spec]:package spec: ' \
+    '*'{--matching,-m}'[Show only IDs matching this spec]:package spec:_cave_packages' \
     '*:file:_files'
 }
 
@@ -411,7 +411,7 @@ _cave_cmd_perform()
           install|pretend)
             _arguments -s : \
               '--destination[Repository to which the install should take place]:repository name:_cave_repositories' \
-              '*--replacing[Spec uniquely identifying the ID to be replaced as part of the install]:package spec: ' \
+              '*--replacing[Spec uniquely identifying the ID to be replaced as part of the install]:package spec:_cave_packages' \
               '*--skip-phase[Skip the named phases]:phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
               '*--abort-at-phase[Abort when a named phase is encountered]:phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
               '*--skip-until-phase[Skip every phase until a named phase is encountered]:phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -582,7 +582,7 @@ _cave_cmd_print-ids()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '*'{--matching,-m}'[Show only IDs matching this spec]:package spec: ' \
+    '*'{--matching,-m}'[Show only IDs matching this spec]:package spec:_cave_packages' \
     '*'{--supporting,-s}'[Show only IDs supporting this action]:supporting action:((install uninstall pretend config fetch pretend-fetch info))' \
     '*'{--with-mask,-M}'[Show only IDs with this kind of mask]:with mask:((none any user unaccepted repository unsupported))' \
     '(--format -f)'{--format,-f}'[Select the output format]:output format: '
@@ -597,7 +597,7 @@ _cave_cmd_print-owners()
                                                                                 basename\:"Basename match"
                                                                                 full\:"Full match"
                                                                                 partial\:"Partial match"))' \
-    '*'{--matching,-m}'[Show only IDs matching this spec]:package spec: ' \
+    '*'{--matching,-m}'[Show only IDs matching this spec]:package spec:_cave_packages' \
     '(--format -f)'{--format,-f}'[Select the output format]:output format: ' \
     '*:file:_files'
 }
@@ -717,47 +717,47 @@ _cave_resolve_arguments=(
     '(--lazy -z --complete -c --everything -e --no-lazy +z --no-complete +c --no-everything +e)'{--lazy,-z,--no-lazy,+z}'[Do as little work as possible]' \
     '(--lazy -z --complete -c --everything -e --no-lazy +z --no-complete +c --no-everything +e)'{--complete,-c,--no-complete,+c}'[Do all optional work]' \
     '(--lazy -z --complete -c --everything -e --no-lazy +z --no-complete +c --no-everything +e)'{--everything,-e,--no-everything,+e}'[Do all optional work, and also reinstall]' \
-    '*'{--permit-uninstall,-U}'[Permit uninstallation of packages matching the supplied specification]:Spec: ' \
-    '*'{--permit-downgrade,-d}'[Permit downgrades matching the supplied specification]:Spec: ' \
-    '*'{--permit-old-version,-o}'[Permit installs of versions matching the supplied specification even if those versions are worse than the best visible version in the slot]:Spec: ' \
-    '*'{--purge,-P}'[Purge packages matching the given specification, if they will no longer be used after a resolution]:Spec: ' \
+    '*'{--permit-uninstall,-U}'[Permit uninstallation of packages matching the supplied specification]:Spec:_cave_packages' \
+    '*'{--permit-downgrade,-d}'[Permit downgrades matching the supplied specification]:Spec:_cave_packages' \
+    '*'{--permit-old-version,-o}'[Permit installs of versions matching the supplied specification even if those versions are worse than the best visible version in the slot]:Spec:_cave_packages' \
+    '*'{--purge,-P}'[Purge packages matching the given specification, if they will no longer be used after a resolution]:Spec:_cave_packages' \
     '(--no-override-masks --no-no-override-masks)'{--no-override-masks,--no-no-override-masks}'[If otherwise unable to make a decision, unless this option is specified the resolver will try packages that are weakly masked too]' \
     '(--no-override-flags --no-no-override-flags)'{--no-override-flags,--no-no-override-flags}'[If otherwise unable to make a decision, unless this option is specified the resolver will try selecting packages using different options to the ones specified in the user'\''s configuration]' \
-    '*--no-restarts-for[Do not restart if the problematic package has the specified package name]:Spec: ' \
+    '*--no-restarts-for[Do not restart if the problematic package has the specified package name]:Spec:_cave_packages' \
     '--promote-binaries[Select when to promote packages from binary repositories]:When:((never n if-same s))' \
-    '*'{--uninstalls-may-break,-u}'[Permit uninstalls that might break packages matching the specified specification]:Spec: ' \
-    '*'{--remove-if-dependent,-r}'[Remove dependent packages that might be broken by other changes if those packages match the specified specification]:Spec: ' \
-    '*'{--less-restrictive-remove-blockers,-l}'[Use less restrictive blockers for packages matching the supplied specification if that package is to be removed by --remove-if-dependent]:Spec: ' \
-    '*'{--reinstall-dependents-of,-D}'[Force any installed package that is dependent upon any installed package matching the supplied spec to be reinstalled]:Spec: ' \
+    '*'{--uninstalls-may-break,-u}'[Permit uninstalls that might break packages matching the specified specification]:Spec:_cave_packages' \
+    '*'{--remove-if-dependent,-r}'[Remove dependent packages that might be broken by other changes if those packages match the specified specification]:Spec:_cave_packages' \
+    '*'{--less-restrictive-remove-blockers,-l}'[Use less restrictive blockers for packages matching the supplied specification if that package is to be removed by --remove-if-dependent]:Spec:_cave_packages' \
+    '*'{--reinstall-dependents-of,-D}'[Force any installed package that is dependent upon any installed package matching the supplied spec to be reinstalled]:Spec:_cave_packages' \
     '(--keep-targets -K)'{--keep-targets,-K}'[Select whether to keep target packages]:When:((auto a never n if-transient t if-same-metadata m if-same s if-same-version v if-possible p))' \
     '(--keep -k)'{--keep,-k}'[Select whether to keep installed packages that are not targets]:When:((never n if-transient t if-same-metadata m if-same s if-same-version v if-possible p))' \
     '(--reinstall-scm -R)'{--reinstall-scm,-R}'[Select whether to reinstall SCM packages that would otherwise be kept]:When:((always a daily d weekly w never n))' \
-    '*'{--with,-w}'[Never keep installed packages with the supplied package name]:Spec: ' \
-    '*'{--without,-W}'[Keep installed packages with the supplied package name if possible]:Spec: ' \
+    '*'{--with,-w}'[Never keep installed packages with the supplied package name]:Spec:_cave_packages' \
+    '*'{--without,-W}'[Keep installed packages with the supplied package name if possible]:Spec:_cave_packages' \
     '(--target-slots -S)'{--target-slots,-S}'[Which slots to consider for targets]:Which:((best-or-installed x installed-or-best i all a best b))' \
     '(--slots -s)'{--slots,-s}'[Which slots to consider for packages that are not targets]:Which:((best-or-installed x installed-or-best i all a best b))' \
     '(--follow-installed-build-dependencies -B --no-follow-installed-build-dependencies +B)'{--follow-installed-build-dependencies,-B,--no-follow-installed-build-dependencies,+B}'[Follow build dependencies for installed packages]' \
     '(--no-follow-installed-dependencies -n --no-no-follow-installed-dependencies +n)'{--no-follow-installed-dependencies,-n,--no-no-follow-installed-dependencies,+n}'[Ignore dependencies for installed packages]' \
-    '*'{--no-dependencies-from,-0}'[Ignore dependencies (not blockers) from packages matching the supplied specification]:Spec: ' \
-    '*'{--no-blockers-from,-!}'[Ignore blockers from packages matching the supplied specification]:Spec: ' \
+    '*'{--no-dependencies-from,-0}'[Ignore dependencies (not blockers) from packages matching the supplied specification]:Spec:_cave_packages' \
+    '*'{--no-blockers-from,-!}'[Ignore blockers from packages matching the supplied specification]:Spec:_cave_packages' \
     '--suggestions[How to treat suggestions and recommendations]:When:((ignore display take))' \
     '--recommendations[How to treat recommendations]:When:((ignore display take))' \
-    '*'{--take,-t}'[Take any suggestion matching the supplied package specification or group name]:Spec: ' \
-    '*'{--take-from,-T}'[Take all suggestions made by any package matching the supplied package specification]:Spec: ' \
-    '*'{--ignore,-i}'[Discard any suggestion matching the supplied package specification or group name]:Spec: ' \
-    '*'{--ignore-from,-I}'[Discard all suggestions made by any package matching the supplied package specification]:Spec: ' \
-    '*'{--favour,-F}'[If there is a choice, favour the specified package names]:Spec: ' \
-    '*--favour-matching[If there is a choice, favour specs which match all of the packages matching the supplied spec]:Spec: ' \
-    '*'{--avoid,-A}'[If there is a choice, avoid the specified package names]:Spec: ' \
-    '*--avoid-matching[If there is a choice, avoid specs which match any of the packages matching the supplied spec]:Spec: ' \
-    '*'{--preset,-p}'[Preset a given constraint]:Spec: ' \
-    '*'{--hide,-H}'[When selecting origin ID candidates, pretend that any ID matching the specified spec does not exist]:Spec: ' \
-    '*'{--not-usable,-N}'[Consider installed packages matching the supplied specification as being unusable when breaking dependency cycles]:Spec: ' \
-    '*'{--early,-E}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec first]:Spec: ' \
-    '*'{--late,-L}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec last]:Spec: ' \
+    '*'{--take,-t}'[Take any suggestion matching the supplied package specification or group name]:Spec:_cave_packages' \
+    '*'{--take-from,-T}'[Take all suggestions made by any package matching the supplied package specification]:Spec:_cave_packages' \
+    '*'{--ignore,-i}'[Discard any suggestion matching the supplied package specification or group name]:Spec:_cave_packages' \
+    '*'{--ignore-from,-I}'[Discard all suggestions made by any package matching the supplied package specification]:Spec:_cave_packages' \
+    '*'{--favour,-F}'[If there is a choice, favour the specified package names]:Spec:_cave_packages' \
+    '*--favour-matching[If there is a choice, favour specs which match all of the packages matching the supplied spec]:Spec:_cave_packages' \
+    '*'{--avoid,-A}'[If there is a choice, avoid the specified package names]:Spec:_cave_packages' \
+    '*--avoid-matching[If there is a choice, avoid specs which match any of the packages matching the supplied spec]:Spec:_cave_packages' \
+    '*'{--preset,-p}'[Preset a given constraint]:Spec:_cave_packages' \
+    '*'{--hide,-H}'[When selecting origin ID candidates, pretend that any ID matching the specified spec does not exist]:Spec:_cave_packages' \
+    '*'{--not-usable,-N}'[Consider installed packages matching the supplied specification as being unusable when breaking dependency cycles]:Spec:_cave_packages' \
+    '*'{--early,-E}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec first]:Spec:_cave_packages' \
+    '*'{--late,-L}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec last]:Spec:_cave_packages' \
     '(--make -m)'{--make,-m}'[Specify what to do with targets]:Make:((auto a install i binaries b chroot c cross-compile x))' \
     '(--make-dependencies -M)'{--make-dependencies,-M}'[Specify what to do with dependencies of targets]:When:((auto runtime r all a none n))' \
-    '*'{--via-binary,-b}'[When building a package matching the supplied spec, create a binary package and use that for the install]:Spec: ' \
+    '*'{--via-binary,-b}'[When building a package matching the supplied spec, create a binary package and use that for the install]:Spec:_cave_packages' \
     '(--dependencies-to-slash -/)'{--dependencies-to-slash,-/}'[Specify what to do with dependencies for the / filesystem when not working on /]:When:((all a runtime r build b none n))' \
     '*'{--chroot-path,-2}'[When making a chroot, only consider destination repositories whose root is this value]:Root:_directories'
     '*'{--cross-host,-4}'[Specify which cross host to use]:Host:' \
@@ -778,7 +778,7 @@ _cave_resolve_arguments=(
     '*--change-phases-for[Control to which packages these phase options apply]:Which:((all first !first last !last targets !targets))' \
     '--show-option-descriptions[Whether to display descriptions for package options]:Which:((none new changed all))' \
     '--show-descriptions[Whether to display package descriptions]:When:((none new all))' \
-    '*'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec: ' \
+    '*'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec:_cave_packages' \
     '--graph-jobs-basename[Specify the basename (filename without extension) to be used when creating job graphs]:file:_files' \
     '--graph-jobs-format[Specifies the desired output format for the Graphviz graph]:format: ' \
     '(--graph-jobs-all-arrows --no-graph-jobs-all-arrows)'{--graph-jobs-all-arrows,--no-graph-jobs-all-arrows}'[Show all arrows]' \
@@ -804,7 +804,7 @@ _cave_cmd_resolve()
 {
   _arguments -s : \
     ${_cave_resolve_arguments[@]} \
-    '*:package depspec:_cave_packages' && return 0
+    '*:package depspec or set:_cave_packages_or_sets' && return 0
 }
 
 (( ${+functions[_cave_cmd_resume]} )) ||
@@ -839,7 +839,7 @@ _cave_cmd_search()
     ${_cave_match_arguments[@]} \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     '(--visible -v --no-visible +v)'{--visible,-v,--no-visible,+v}'[Search only in visible (not masked) versions of packages]' \
-    '*'{--matching,-m}'[Search only in packages matching the supplied specification]:Spec: ' \
+    '*'{--matching,-m}'[Search only in packages matching the supplied specification]:Spec:_cave_packages' \
     '--index[Use the specified index file]:file:_files'
 }
 
@@ -861,7 +861,7 @@ _cave_cmd_show()
     '(--one-version -1 --no-one-version +1 --all-versions -a --no-all-versions +a --no-versions -0 --no-no-versions +0)'{--all-versions,-a,--no-all-versions,+a}'[Display all installed and the best installable packageversions of packages]' \
     '(--one-version -1 --no-one-version +1 --all-versions -a --no-all-versions +a --no-versions -0 --no-no-versions +0)'{--no-versions,-0,--no-no-versions,+0}'[Don'\''t display any version-specific information]' \
     '(--repository-at-a-time -R --no-repository-at-a-time +R)'{--repository-at-a-time,-R,--no-repository-at-a-time,+R}'[Group versions by repository, and then show details for each individual repository]' \
-    '*:package depspec:_cave_packages' && return 0
+    '*:object:_cave_show_objects' && return 0
 }
 
 (( ${+functions[_cave_cmd_size]} )) ||
@@ -910,7 +910,7 @@ _cave_cmd_update-world()
     '(--remove -r --no-remove +r)'{--remove,-r,--no-remove,+r}'[Remove the specified items]' \
     '(--if-nothing-left -l --no-if-nothing-left +l)'{--if-nothing-left,-l,--no-if-nothing-left,+l}'[Skip any removes where versions remain]' \
     '(--set -s --no-set +s)'{--set,-s,--no-set,+s}'[Parameters are set names, not package names]' \
-    '*:package depspec:_cave_packages' && return 0
+    '*:package depspec or set:_cave_packages_or_sets' && return 0
 }
 
 (( ${+functions[_cave_cmd_verify]} )) ||
@@ -921,51 +921,81 @@ _cave_cmd_verify()
     ':package depspec:_cave_packages' && return 0
 }
 
+# Fills the array named by $1 with the lines `cave $2...` prints.  cave's
+# configuration warnings go to stderr, so keep them off the terminal.
+(( ${+functions[_cave_list]} )) ||
+_cave_list() {
+  local __cave_out
+  # _arguments runs the actions for operands on a word that starts with -
+  # or +, too, when it is completing an option.  No name that cave lists
+  # starts with -, and a + far more often starts an option than a
+  # category or set name, so don't run cave for either.
+  [[ ${PREFIX}${SUFFIX} == [-+]* ]] && return
+  __cave_out="$(cave "${@[2,-1]}" 2>/dev/null)"
+  set -A "$1" ${(f)__cave_out}
+}
+
+# Offers the lines `cave $3...` prints as matches of tag $1, described
+# as $2.  compadd rather than _describe, as names such as
+# world::environment contain colons.
+(( ${+functions[_cave_list_matches]} )) ||
+_cave_list_matches() {
+  local tag=$1 descr=$2 expl
+  local -a matches
+  _cave_list matches "${@[3,-1]}"
+  _wanted $tag expl $descr compadd -a matches
+}
+
 (( ${+functions[_cave_algorithms]} )) ||
 _cave_algorithms() {
-  local -a _cave_algorithms
-  _cave_algorithms=( $(cave print-checksum-algorithms) )
-  _describe -t algorithm 'algorithm' _cave_algorithms
+  _cave_list_matches algorithms 'checksum algorithm' print-checksum-algorithms
 }
 
 (( ${+functions[_cave_categories]} )) ||
 _cave_categories() {
-  local -a _cave_categories
-  _cave_categories=( $(cave print-categories) )
-  _describe -t category 'category' _cave_categories
+  _cave_list_matches categories 'category' print-categories
 }
 
 (( ${+functions[_cave_packages]} )) ||
 _cave_packages() {
-  :
+  _cave_list_matches packages 'package' print-packages
 }
 
 (( ${+functions[_cave_sets]} )) ||
 _cave_sets() {
-  local -a _cave_sets
-  _cave_sets=( $(cave print-sets) )
-  _describe -t set 'set' _cave_sets
+  _cave_list_matches sets 'set' print-sets
+}
+
+(( ${+functions[_cave_packages_or_sets]} )) ||
+_cave_packages_or_sets() {
+  _alternative 'packages:package:_cave_packages' 'sets:set:_cave_sets'
+}
+
+# What `cave show` takes depends on --type; auto means any of them.
+(( ${+functions[_cave_show_objects]} )) ||
+_cave_show_objects() {
+  case ${opt_args[-t]:-${opt_args[--type]:-auto}} in
+    (r|repository) _cave_repositories ;;
+    (s|set) _cave_sets ;;
+    (p|package|w|wildcard) _cave_packages ;;
+    (*) _alternative 'packages:package:_cave_packages' 'sets:set:_cave_sets' \
+          'repositories:repository:_cave_repositories' ;;
+  esac
 }
 
 (( ${+functions[_cave_protocols]} )) ||
 _cave_protocols() {
-  local -a _cave_protocols
-  _cave_protocols=( $(cave print-sync-protocols) )
-  _describe -t protocol 'protocol' _cave_protocols
+  _cave_list_matches protocols 'sync protocol' print-sync-protocols
 }
 
 (( ${+functions[_cave_repository_formats]} )) ||
 _cave_repository_formats () {
-  local -a _cave_repository_formats
-  _cave_repository_formats=( $(cave print-repository-formats) )
-  _describe -t format 'print-repository-format' _cave_repository_formats
+  _cave_list_matches repository-formats 'repository format' print-repository-formats
 }
 
 (( ${+functions[_cave_repositories]} )) ||
 _cave_repositories() {
-  local -a _cave_repositories
-  _cave_repositories=( $(cave print-repositories) )
-  _describe -t repository 'repository' _cave_repositories
+  _cave_list_matches repositories 'repository' print-repositories
 }
 
 _cave "${@}"
