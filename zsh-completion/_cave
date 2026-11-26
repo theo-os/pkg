@@ -67,6 +67,7 @@ _cave()
     'print-repositories:Prints a list of repositories'
     'print-repository-formats:Prints a list of available repository formats'
     'print-repository-metadata:Prints repository metadata'
+    "print-resolution-required-confirmations:Displays a machine-readable description of changes required for a resolution created using \'cave resolve\'"
     'print-set:Prints the contents of a set'
     'print-sets:Prints a list of sets'
     'print-spec:Prints a dependency specification'
@@ -634,6 +635,14 @@ _cave_cmd_print-repository-metadata()
     '*--human-name[Show only keys with this human name]:human name: ' \
     '--format[Select the output format]:format: ' \
     ':repository:_cave_repositories' && return 0
+}
+
+(( ${+functions[_cave_cmd_print-resolution-required-confirmations]} )) ||
+_cave_cmd_print-resolution-required-confirmations()
+{
+  _arguments -s : \
+    '(--help -h)'{--help,-h}'[Display help messsage]' \
+    '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: '
 }
 
 (( ${+functions[_cave_cmd_print-set]} )) ||
