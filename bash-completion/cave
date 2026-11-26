@@ -196,8 +196,19 @@ __cave_options() {
 __cave_phases="fetch_extra killold init setup unpack prepare configure compile
     test test_expensive install strip preinst merge prerm postrm postinst tidyup"
 
+# Sets COMPREPLY to the whitespace-separated words in "$*" that start with
+# ${cur}. Not `compgen -W`, which expands each word, so a name containing
+# $(...) would run it, and a set name such as base* would match files.
 __cave_compgen() {
-    COMPREPLY=( $(compgen -W "$*" -- "${cur}") )
+    local IFS=$' \t\n' w
+    local -a all
+
+    read -r -d '' -a all <<< "$*"
+    COMPREPLY=()
+    for w in "${all[@]}" ; do
+        [[ "${w}" == "${cur}"* ]] && COMPREPLY+=( "${w}" )
+    done
+
     # cur may contain a ':' (e.g. '-E paludis:'), which readline treats as
     # a word break
     __ltrim_colon_completions "${cur}"
