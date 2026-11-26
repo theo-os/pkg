@@ -178,7 +178,8 @@ _cave_cmd_execute-resolution()
     '--removed-if-dependent-names[If nothing is left with the specified name, also remove it from world]' \
     '(--preserve-world -1 --no-preserve-world +1)'{--preserve-world,-1,--no-preserve-world,+1}'[Do not modify the world set]' \
     '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
-    '--resume-file[Write resume information to the specified file]:file:_files' \
+    '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
+    '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
     '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -221,7 +222,8 @@ _cave_cmd_find-candidates()
     ${_cave_match_arguments[@]} \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     '(--visible -v --no-visible +v)'{--visible,-v,--no-visible,+v}'[Search only in visible (not masked) versions of packages]' \
-    '--matching[Search only in packages matching the supplied specification]:Spec: ' \
+    '*'{--matching,-m}'[Search only in packages matching the supplied specification]:Spec: ' \
+    '--name-description-substring[Candidates whose name or description does not include the specified string as a substring may be omitted]:Substring: ' \
     '--index[Use the specified index file]:file:_files'
 }
 
@@ -363,6 +365,7 @@ _cave_cmd_perform()
     '--no-terminal-titles[Do not change terminal titles]' \
     '--managed-output[Specify that our output is being managed by another process]' \
     '--output-exclusivity[Specify the exclusivity of our output]:Exclusitivity:((exclusive with-others background))' \
+    '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: ' \
     ':subcommand:->subcommand' \
     '*::options:->options' && ret=0
 
@@ -704,6 +707,7 @@ _cave_resolve_arguments=(
     '(--no-override-masks --no-no-override-masks)'{--no-override-masks,--no-no-override-masks}'[If otherwise unable to make a decision, unless this option is specified the resolver will try packages that are weakly masked too]' \
     '(--no-override-flags --no-no-override-flags)'{--no-override-flags,--no-no-override-flags}'[If otherwise unable to make a decision, unless this option is specified the resolver will try selecting packages using different options to the ones specified in the user'\''s configuration]' \
     '*--no-restarts-for[Do not restart if the problematic package has the specified package name]:Spec: ' \
+    '--promote-binaries[Select when to promote packages from binary repositories]:When:((never n if-same s))' \
     '*'{--uninstalls-may-break,-u}'[Permit uninstalls that might break packages matching the specified specification]:Spec: ' \
     '*'{--remove-if-dependent,-r}'[Remove dependent packages that might be broken by other changes if those packages match the specified specification]:Spec: ' \
     '*'{--less-restrictive-remove-blockers,-l}'[Use less restrictive blockers for packages matching the supplied specification if that package is to be removed by --remove-if-dependent]:Spec: ' \
@@ -726,7 +730,9 @@ _cave_resolve_arguments=(
     '*'{--ignore,-i}'[Discard any suggestion matching the supplied package specification or group name]:Spec: ' \
     '*'{--ignore-from,-I}'[Discard all suggestions made by any package matching the supplied package specification]:Spec: ' \
     '*'{--favour,-F}'[If there is a choice, favour the specified package names]:Spec: ' \
+    '*--favour-matching[If there is a choice, favour specs which match all of the packages matching the supplied spec]:Spec: ' \
     '*'{--avoid,-A}'[If there is a choice, avoid the specified package names]:Spec: ' \
+    '*--avoid-matching[If there is a choice, avoid specs which match any of the packages matching the supplied spec]:Spec: ' \
     '*'{--preset,-p}'[Preset a given constraint]:Spec: ' \
     '*'{--hide,-H}'[When selecting origin ID candidates, pretend that any ID matching the specified spec does not exist]:Spec: ' \
     '*'{--not-usable,-N}'[Consider installed packages matching the supplied specification as being unusable when breaking dependency cycles]' \
@@ -738,14 +744,15 @@ _cave_resolve_arguments=(
     '(--dependencies-to-slash -/)'{--dependencies-to-slash,-/}'[Specify what to do with dependencies for the / filesystem when not working on /]:When:((all a runtime r build b none n))' \
     '*'{--chroot-path,-2}'[When making a chroot, only consider destination repositories whose root is this value]:Root:'
     '*'{--cross-host,-4}'[Specify which cross host to use]:Host:' \
-    '--one-binary-per-slot[When building a binary package, remove other versions in the same repository and slot]' \
-    '--ignore-unable-decisions[Ignore any resolvent for which we were unable to make a decision. Specifying this will break your system]' \
-    '--ignore-unorderable-jobs[Ignore any job we were unable to order. Specifying this will break your system]' \
+    '(--one-binary-per-slot --no-one-binary-per-slot)'{--one-binary-per-slot,--no-one-binary-per-slot}'[When building a binary package, remove other versions in the same repository and slot]' \
+    '(--ignore-unable-decisions --no-ignore-unable-decisions)'{--ignore-unable-decisions,--no-ignore-unable-decisions}'[Ignore any resolvent for which we were unable to make a decision. Specifying this will break your system]' \
+    '(--ignore-unorderable-jobs --no-ignore-unorderable-jobs)'{--ignore-unorderable-jobs,--no-ignore-unorderable-jobs}'[Ignore any job we were unable to order. Specifying this will break your system]' \
     '(--dump --no-dump)'{--dump,--no-dump}'[Dump debug output]' \
     '(--dump-restarts --no-dump-restarts)'{--dump-restarts,--no-dump-restarts}'[Dump restarts]' \
     '(--preserve-world -1 --no-preserve-world +1)'{--preserve-world,-1,--no-preserve-world,+1}'[Do not modify the world set]' \
     '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
-    '--resume-file[Write resume information to the specified file]:file:_files' \
+    '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
+    '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
     '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -792,7 +799,8 @@ _cave_cmd_resume()
     '(--retry-skipped -R --no-retry-skipped +R)'{--retry-skipped,-R,--no-retry-skipped,+R}'[Retry any job that has already been skipped]' \
     '(--skip-failed -s --no-skip-failed +s)'{--skip-failed,-s,--no-skip-failed,+s}'[Skip any job that has already failed]' \
     '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
-    '--resume-file[Write resume information to the specified file]:file:_files' \
+    '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
+    '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
     '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -814,7 +822,7 @@ _cave_cmd_search()
     ${_cave_match_arguments[@]} \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     '(--visible -v --no-visible +v)'{--visible,-v,--no-visible,+v}'[Search only in visible (not masked) versions of packages]' \
-    '--matching[Search only in packages matching the supplied specification]:Spec: ' \
+    '*'{--matching,-m}'[Search only in packages matching the supplied specification]:Spec: ' \
     '--index[Use the specified index file]:file:_files'
 }
 
