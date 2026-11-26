@@ -148,8 +148,8 @@ _cave_cmd_display-resolution()
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--show-option-descriptions[Whether to display descriptions for package options]:Which:((none new changed all))' \
     '--show-descriptions[Whether to display package descriptions]:When:((none new all))' \
-    '(--explain -X)'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec: ' \
-    '--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]'
+    '*'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec: ' \
+    '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: '
 }
 
 (( ${+functions[_cave_cmd_dump-cave-formats-conf]} )) ||
@@ -174,14 +174,14 @@ _cave_cmd_execute-resolution()
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--pretend[Only carry out the pretend action]' \
     '--set[Our target is a set rather than package specs]' \
-    '--world-specs[Use the specified spec or set name for updating world]' \
-    '--removed-if-dependent-names[If nothing is left with the specified name, also remove it from world]' \
+    '*--world-specs[Use the specified spec or set name for updating world]:Spec: ' \
+    '*--removed-if-dependent-names[If nothing is left with the specified name, also remove it from world]:Name: ' \
     '(--preserve-world -1 --no-preserve-world +1)'{--preserve-world,-1,--no-preserve-world,+1}'[Do not modify the world set]' \
     '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
     '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
     '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
-    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]' \
+    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]:Jobs: ' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--abort-at-phase[Abort when a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--skip-until-phase[Skip every phase until a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -192,7 +192,7 @@ _cave_cmd_execute-resolution()
     '--perform-program[The program used to perform actions]:Command: ' \
     '--update-world-program[The program used to perform world updates]:Command: ' \
     '--graph-program[The program used to create Graphviz graphs]:Command: ' \
-    '--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]'
+    '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: '
 }
 
 (( ${+functions[_cave_cmd_generate-metadata]} )) ||
@@ -200,7 +200,7 @@ _cave_cmd_generate-metadata()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--matching -m)'{--matching,-m}'[Consider only IDs matching this spec]'
+    '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec: '
 }
 
 _cave_match_arguments=(
@@ -209,7 +209,7 @@ _cave_match_arguments=(
     '(--case-sensitive -C --no-case-sensitive +C)'{--case-sensitive,-C,--no-case-sensitive,+C}'[Make matching case sensitive]'
     '(--and -& --no-and +&)'{--and,-\&,--no-and,+\&}'[If multiple patterns are specified, require that all patterns match]'
     '(--not -! --no-not +!)'{--not,-\!,--no-not,+\!}'[Invert the results of pattern matches]'
-    '*'{--key,-k}'[Search the named metadata key]'
+    '*'{--key,-k}'[Search the named metadata key]:Key: '
     '(--name -n --no-name +n)'{--name,-n,--no-name,+n}'[Search package names]'
     '(--description -d --no-description +d)'{--description,-d,--no-description,+d}'[Search package descriptions]'
     '(--enabled-only -e --no-enabled-only +e)'{--enabled-only,-e,--no-enabled-only,+e}'[Only search enabled parts of conditional dependency spec trees]'
@@ -256,7 +256,7 @@ _cave_cmd_graph-jobs()
     '--graph-jobs-format[Specifies the desired output format for the Graphviz graph]:format: ' \
     '(--graph-jobs-all-arrows --no-graph-jobs-all-arrows)'{--graph-jobs-all-arrows,--no-graph-jobs-all-arrows}'[Show all arrows]' \
     '(--graph-jobs-full-names --no-graph-jobs-full-names)'{--graph-jobs-full-names,--no-graph-jobs-full-names}'[Show full names for graph jobs]' \
-    '--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]' \
+    '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: ' \
     '--display-resolution-program[The program used to display the resolution]:Command: ' \
     '--graph-jobs-resolution-program[The program used to graph jobs]:Command: ' \
     '--execute-resolution-program[The program used to execute the resolution]:Command: ' \
@@ -294,9 +294,9 @@ _cave_cmd_import()
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--execute -x --no-execute +x)'{--execute,-x,--no-execute,+x}'[Execute the suggested actions]' \
-    '(--location -l)'{--location,-l}'[Specify the directory containing the image to install]' \
-    '(--install-under -u)'{--install-under,-u}'[Install under the specified directory, rather than /]' \
-    '(--rewrite-ids-over-to-root -r)'{--rewrite-ids-over-to-root,-r}'[Change any UID or GID over this value to 0]' \
+    '(--location -l)'{--location,-l}'[Specify the directory containing the image to install]:directory:_directories' \
+    '(--install-under -u)'{--install-under,-u}'[Install under the specified directory, rather than /]:directory:_directories' \
+    '(--rewrite-ids-over-to-root -r)'{--rewrite-ids-over-to-root,-r}'[Change any UID or GID over this value to 0]:ID: ' \
     '(--strip -s)'{--strip,-s}'[Specify whether to strip and split objects being installed]:When:((config c always a never n))' \
     '(--preserve-work -p)'{--preserve-work,-p}'[Specify whether to avoid carrying out destructive merge actions]:When:((config c always a never n))' \
     '(--description -D)'{--description,-D}'[Specify a description for the package]:Description: ' \
@@ -318,7 +318,8 @@ _cave_cmd_manage-search-index()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--create -c --no-create +c)'{--create,-c,--no-create,+c}'[Create a new search index. The existing search index is removed if it already exists]:file:_files'
+    '(--create -c --no-create +c)'{--create,-c,--no-create,+c}'[Create a new search index. The existing search index is removed if it already exists]' \
+    ':index file:_files'
 }
 
 (( ${+functions[_cave_cmd_match]} )) ||
@@ -333,7 +334,7 @@ _cave_cmd_mirror()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--matching -m)'{--matching,-m}'[Consider only IDs matching this spec]'
+    '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec: '
 }
 
 (( ${+functions[_cave_cmd_owner]} )) ||
@@ -444,8 +445,8 @@ _cave_cmd_print-checksum()
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--file -f --stdin -s --text -t)'{--stdin,-s}'[Calculate the checksum of standard input]' \
-    '(--file -f --stdin -s --text -t)'{--file,-f}'[Calculate the checksum of the contents of the specified file]' \
-    '(--file -f --stdin -s --text -t)'{--text,-t}'[Calculate the checksum of the specified text]' \
+    '(--file -f --stdin -s --text -t)'{--file,-f}'[Calculate the checksum of the contents of the specified file]:file:_files' \
+    '(--file -f --stdin -s --text -t)'{--text,-t}'[Calculate the checksum of the specified text]:text: ' \
     ':checksum algorithm:_cave_algorithms' && return 0
 }
 
@@ -576,7 +577,7 @@ _cave_cmd_print-ids()
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--matching,-m}'[Show only IDs matching this spec]:package spec: ' \
     '*'{--supporting,-s}'[Show only IDs supporting this action]:supporting action:((install uninstall pretend config fetch pretend-fetch info))' \
-    '(--with-mask -M)'{--with-mask,-M}'[Show only IDs with this kind of mask]:with mask:((none any user unaccepted repository unsupported))' \
+    '*'{--with-mask,-M}'[Show only IDs with this kind of mask]:with mask:((none any user unaccepted repository unsupported))' \
     '(--format -f)'{--format,-f}'[Select the output format]:output format: '
 }
 
@@ -608,7 +609,7 @@ _cave_cmd_print-repositories()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '--format[Show only repositories of a specific format]:repository format:_cave_repository_formats'
+    '*--format[Show only repositories of a specific format]:repository format:_cave_repository_formats'
 }
 
 (( ${+functions[_cave_cmd_print-repository-formats]} )) ||
@@ -735,14 +736,14 @@ _cave_resolve_arguments=(
     '*--avoid-matching[If there is a choice, avoid specs which match any of the packages matching the supplied spec]:Spec: ' \
     '*'{--preset,-p}'[Preset a given constraint]:Spec: ' \
     '*'{--hide,-H}'[When selecting origin ID candidates, pretend that any ID matching the specified spec does not exist]:Spec: ' \
-    '*'{--not-usable,-N}'[Consider installed packages matching the supplied specification as being unusable when breaking dependency cycles]' \
-    '*'{--early,-E}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec first]' \
-    '*'{--late,-L}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec last]' \
+    '*'{--not-usable,-N}'[Consider installed packages matching the supplied specification as being unusable when breaking dependency cycles]:Spec: ' \
+    '*'{--early,-E}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec first]:Spec: ' \
+    '*'{--late,-L}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec last]:Spec: ' \
     '(--make -m)'{--make,-m}'[Specify what to do with targets]:Make:((auto a install i binaries b chroot c cross-compile x))' \
     '(--make-dependencies -M)'{--make-dependencies,-M}'[Specify what to do with dependencies of targets]:When:((auto runtime r all a none n))' \
-    '*'{--via-binary,-b}'[When building a package matching the supplied spec, create a binary package and use that for the install]' \
+    '*'{--via-binary,-b}'[When building a package matching the supplied spec, create a binary package and use that for the install]:Spec: ' \
     '(--dependencies-to-slash -/)'{--dependencies-to-slash,-/}'[Specify what to do with dependencies for the / filesystem when not working on /]:When:((all a runtime r build b none n))' \
-    '*'{--chroot-path,-2}'[When making a chroot, only consider destination repositories whose root is this value]:Root:'
+    '*'{--chroot-path,-2}'[When making a chroot, only consider destination repositories whose root is this value]:Root:_directories'
     '*'{--cross-host,-4}'[Specify which cross host to use]:Host:' \
     '(--one-binary-per-slot --no-one-binary-per-slot)'{--one-binary-per-slot,--no-one-binary-per-slot}'[When building a binary package, remove other versions in the same repository and slot]' \
     '(--ignore-unable-decisions --no-ignore-unable-decisions)'{--ignore-unable-decisions,--no-ignore-unable-decisions}'[Ignore any resolvent for which we were unable to make a decision. Specifying this will break your system]' \
@@ -754,14 +755,14 @@ _cave_resolve_arguments=(
     '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
     '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
-    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]' \
+    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]:Jobs: ' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--abort-at-phase[Abort when a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--skip-until-phase[Skip every phase until a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--change-phases-for[Control to which packages these phase options apply]:Which:((all first !first last !last targets !targets))' \
     '--show-option-descriptions[Whether to display descriptions for package options]:Which:((none new changed all))' \
     '--show-descriptions[Whether to display package descriptions]:When:((none new all))' \
-    '(--explain -X)'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec: ' \
+    '*'{--explain,-X}'[Explain why the resolver made a particular decision]:Spec: ' \
     '--graph-jobs-basename[Specify the basename (filename without extension) to be used when creating job graphs]:file:_files' \
     '--graph-jobs-format[Specifies the desired output format for the Graphviz graph]:format: ' \
     '(--graph-jobs-all-arrows --no-graph-jobs-all-arrows)'{--graph-jobs-all-arrows,--no-graph-jobs-all-arrows}'[Show all arrows]' \
@@ -802,7 +803,7 @@ _cave_cmd_resume()
     '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
     '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
-    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]' \
+    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]:Jobs: ' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--abort-at-phase[Abort when a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--skip-until-phase[Skip every phase until a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -836,7 +837,7 @@ _cave_cmd_show()
     '(--complex-keys -c --no-complex-keys +c)'{--complex-keys,-c,--no-complex-keys,+c}'[Show complex keys]' \
     '(--internal-keys -i --no-internal-keys +i)'{--internal-keys,-i,--no-internal-keys,+i}'[Show keys marked as internal-only]' \
     '(--significant-keys-only -s --no-significant-keys-only +s)'{--significant-keys-only,-s,--no-significant-keys-only,+s}'[Show only keys marked as significant]' \
-    '*'{--key,-k}'[Show keys with the given name]' \
+    '*'{--key,-k}'[Show keys with the given name]:Key: ' \
     '(--description-keys -d --no-description-keys +d)'{--description-keys,-d,--no-description-keys,+d}'[Show description keys, regardless of other options]' \
     '(--flat -f --no-flat +f)'{--flat,-f,--no-flat,+f}'[Do not spread key values over multiple lines]' \
     '(--raw-names -r --no-raw-names +r)'{--raw-names,-r,--no-raw-names,+r}'[Display raw rather than human readable key names]' \
