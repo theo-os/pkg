@@ -131,8 +131,8 @@ _cave_cmd_contents()
     ':package depspec:_cave_packages' && return 0
 }
 
-(( ${+functions[_cave_digest]} )) ||
-_cave_digest()
+(( ${+functions[_cave_cmd_digest]} )) ||
+_cave_cmd_digest()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
