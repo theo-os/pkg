@@ -203,17 +203,152 @@ __cave_compgen() {
     __ltrim_colon_completions "${cur}"
 }
 
-# cave prints configuration warnings on stderr; keep them off the terminal
+declare -gA __cave_list_cache=() __cave_list_time=()
+declare -g __cave_reply=
+
+# Sets the caller's 'ttl' to CAVE_COMPLETION_CACHE_TTL or, by default, to a
+# day, as __cave_list_changed sees a sync by the names cache it regenerates,
+# or to five minutes if there is no names cache. 0 disables the cache.
+# A sync of a repository without a names cache (Gentoo's default) goes
+# unseen, though, if another repository has one.
+__cave_list_ttl() {
+    ttl=${CAVE_COMPLETION_CACHE_TTL-}
+    # force base 10, or a leading zero (e.g. 08) would be read as octal
+    if [[ ${ttl} =~ ^[0-9]+$ ]] ; then
+        ttl=$(( 10#${ttl} ))
+    elif compgen -G '/var/cache/paludis/names/*/_VERSION_' >/dev/null ; then
+        ttl=86400
+    else
+        ttl=300
+    fi
+}
+
+# Sets the caller's 'conf' to the configuration directory cave reads.
+__cave_list_conf() {
+    conf=${PALUDIS_HOME:-${HOME}}/.paludis
+    [[ -e ${conf} ]] || conf=/etc/paludis
+}
+
+# Sets the caller's 'dir' to where cave's lists are kept on disk, so that a
+# new shell needn't list them again, one directory per configuration, as
+# the lists depend on it. Or to nothing if writing there failed before, so
+# that the lists are kept in memory instead, or if it, or the directory it
+# would go in, isn't ours: root, keeping a user's $HOME under sudo, mustn't
+# complete from or write to that user's files.
+__cave_list_dir() {
+    local d conf
+
+    dir=
+    [[ -z ${__cave_list_nodisk-} ]] || return
+    __cave_list_conf
+    dir=${XDG_CACHE_HOME:-${HOME}/.cache}/cave-completion/${conf//\//%}
+    d=${dir}
+    while [[ ! -e ${d} && ${d} == */* ]] ; do
+        d=${d%/*}
+    done
+    [[ -d ${d} && -O ${d} ]] || dir=
+}
+
+# Succeeds if anything that changes what cave lists is newer than file $1:
+# the names cache, which `cave sync` regenerates, the repository and set
+# configuration, or cave itself.
+__cave_list_changed() {
+    local f conf failglob= changed=1
+
+    __cave_list_conf
+    hash cave 2>/dev/null
+    shopt -q failglob && failglob=1 && shopt -u failglob
+    for f in /var/cache/paludis/names/*/_VERSION_ \
+            "${conf}"/{repositories,sets}{,/*} "${BASH_CMDS[cave]-}" ; do
+        [[ ${f} -nt $1 ]] && changed=0 && break
+    done
+    [[ -n ${failglob} ]] && shopt -s failglob
+    return ${changed}
+}
+
+# Succeeds if what `cave $1` prints is cached and current, and puts it in
+# __cave_list_cache, reading it from disk if another shell listed it. Uses
+# the caller's 'dir', 'now' and 'ttl'.
+__cave_list_load() {
+    local key=$1 file=${dir:+${dir}/${1// /_}} t out
+
+    if [[ -z ${file} ]] ; then
+        [[ -v __cave_list_cache[${key}] ]] &&
+            (( now - __cave_list_time[${key}] < ttl ))
+        return
+    fi
+
+    [[ -f ${file} && -O ${file} ]] && IFS= read -r t < "${file}" &&
+        [[ ${t} =~ ^[1-9][0-9]*$ ]] && (( now - t < ttl )) &&
+        ! __cave_list_changed "${file}" || return
+
+    if [[ ${__cave_list_time[${key}]-} != "${t}" ]] ; then
+        IFS= read -r -d '' out < "${file}"
+        __cave_list_cache[${key}]=${out#*$'\n'}
+        __cave_list_time[${key}]=${t}
+    fi
+}
+
+# Caches $2, what `cave $1` printed, in memory and, if the caller's 'dir'
+# is set, on disk. Uses the caller's 'now'.
+__cave_list_store() {
+    local file=${dir:+${dir}/${1// /_}}
+
+    __cave_list_cache[$1]=$2
+    __cave_list_time[$1]=${now}
+    [[ -n ${file} ]] || return 0
+    # write a new file and rename it over the old one, so that other shells
+    # never read half a list, dated from before cave ran, so that
+    # __cave_list_changed sees a change made while it did
+    ( umask 077 && mkdir -p "${dir}" &&
+        printf '%s\n%s' "${now}" "$2" >| "${file}.$$" &&
+        { touch -d "@${now}" "${file}.$$" || : ; } &&
+        mv -f "${file}.$$" "${file}" ) 2>/dev/null || __cave_list_nodisk=1
+}
+
+# Sets __cave_reply to what `cave "$@"` prints. Listing packages takes the
+# best part of a second, so output is cached in memory and on disk, under
+# ${XDG_CACHE_HOME:-~/.cache}/cave-completion, until something it comes from
+# changes (see __cave_list_changed), or for at most CAVE_COMPLETION_CACHE_TTL
+# seconds (see __cave_list_ttl).
+# This must not run in a subshell, or the cache is lost with it.
+# cave prints configuration warnings on stderr; keep them off the terminal.
 __cave_list() {
-    cave "$@" 2>/dev/null
+    local key="$*" ttl now dir=
+
+    __cave_list_ttl
+    printf -v now '%(%s)T' -1
+    (( ttl )) && __cave_list_dir
+
+    if (( ttl )) && __cave_list_load "${key}" ; then
+        __cave_reply=${__cave_list_cache[${key}]}
+        return
+    fi
+
+    # don't cache or offer a failure's output, such as from a broken
+    # configuration that is about to be fixed
+    __cave_reply=$(cave "$@" 2>/dev/null) || { __cave_reply=; return 1; }
+    __cave_list_store "${key}" "${__cave_reply}"
+}
+
+# Completes from what one or more cave listing commands print, each given
+# as a single argument, e.g. __cave_compgen_lists print-packages print-sets
+__cave_compgen_lists() {
+    local c all=
+
+    for c in "$@" ; do
+        __cave_list ${c}
+        all+=" ${__cave_reply}"
+    done
+    __cave_compgen "${all}"
 }
 
 __cave_packages() {
-    __cave_compgen "$(__cave_list print-packages)"
+    __cave_compgen_lists print-packages
 }
 
 __cave_repositories() {
-    __cave_compgen "$(__cave_list print-repositories)"
+    __cave_compgen_lists print-repositories
 }
 
 # Sets the 'cmd' and 'cmd_index' variables of the caller to the cave
@@ -249,7 +384,7 @@ __cave_global() {
             if [[ "${cur}" == -* ]] ; then
                 __cave_compgen "-E --environment -L --log-level -c --colour -h --help -v --version"
             else
-                __cave_compgen "$(__cave_list print-commands -a)"
+                __cave_compgen_lists "print-commands -a"
             fi
             ;;
     esac
@@ -498,7 +633,7 @@ __cave_value() {
         print-packages)
             case "${prev}" in
                 -r|--repository) __cave_repositories ;;
-                -c|--category) __cave_compgen "$(__cave_list print-categories)" ;;
+                -c|--category) __cave_compgen_lists print-categories ;;
                 *) return 1 ;;
             esac
             ;;
@@ -511,7 +646,7 @@ __cave_value() {
             ;;
         print-repositories)
             case "${prev}" in
-                --format) __cave_compgen "$(__cave_list print-repository-formats)" ;;
+                --format) __cave_compgen_lists print-repository-formats ;;
                 *) return 1 ;;
             esac
             ;;
@@ -577,9 +712,9 @@ __cave_positional() {
             __cave_count_positionals
             (( npos == 1 )) || return 1
             case "${cmd}" in
-                help) __cave_compgen "$(__cave_list print-commands -a)" ;;
-                print-set) __cave_compgen "$(__cave_list print-sets)" ;;
-                sync-protocol-options) __cave_compgen "$(__cave_list print-sync-protocols)" ;;
+                help) __cave_compgen_lists "print-commands -a" ;;
+                print-set) __cave_compgen_lists print-sets ;;
+                sync-protocol-options) __cave_compgen_lists print-sync-protocols ;;
             esac
             ;;
         sync|print-repository-metadata)
@@ -594,7 +729,7 @@ __cave_positional() {
                     *) return 1 ;;
                 esac
             done
-            __cave_compgen "$(__cave_list print-checksum-algorithms)"
+            __cave_compgen_lists print-checksum-algorithms
             ;;
         owner|print-owners|manage-search-index)
             __cave_filedir
@@ -609,7 +744,7 @@ __cave_positional() {
             __cave_compgen "config fetch info install pretend pretend-fetch uninstall"
             ;;
         resolve|update-world)
-            __cave_compgen "$(__cave_list print-packages) $(__cave_list print-sets)"
+            __cave_compgen_lists print-packages print-sets
             ;;
         show)
             type=auto
@@ -622,9 +757,9 @@ __cave_positional() {
             done
             case "${type}" in
                 r|repository) __cave_repositories ;;
-                s|set) __cave_compgen "$(__cave_list print-sets)" ;;
+                s|set) __cave_compgen_lists print-sets ;;
                 p|package|w|wildcard) __cave_packages ;;
-                *) __cave_compgen "$(__cave_list print-packages) $(__cave_list print-sets) $(__cave_list print-repositories)" ;;
+                *) __cave_compgen_lists print-packages print-sets print-repositories ;;
             esac
             ;;
         digest)
