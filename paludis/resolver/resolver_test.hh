@@ -32,7 +32,7 @@
 #include <paludis/resolver/resolver_functions-fwd.hh>
 #include <paludis/resolver/required_confirmations-fwd.hh>
 #include <paludis/resolver/package_or_block_dep_spec-fwd.hh>
-#include <paludis/resolver/resolved-fwd.hh>
+#include <paludis/resolver/resolved.hh>
 #include <paludis/resolver/change_by_resolvent-fwd.hh>
 
 #include <paludis/resolver/allow_choice_changes_helper.hh>

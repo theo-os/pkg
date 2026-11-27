@@ -18,6 +18,7 @@
  */
 
 #include <paludis/resolver/orderer.hh>
+#include <paludis/resolver/resolved.hh>
 #include <paludis/resolver/decision.hh>
 #include <paludis/resolver/decisions.hh>
 #include <paludis/resolver/resolution.hh>

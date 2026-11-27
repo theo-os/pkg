@@ -33,6 +33,7 @@
 #include <paludis/util/tribool-fwd.hh>
 #include <paludis/environment-fwd.hh>
 #include <functional>
+#include <memory>
 
 namespace paludis
 {

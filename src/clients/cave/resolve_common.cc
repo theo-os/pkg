@@ -50,6 +50,7 @@
 #include <paludis/args/escape.hh>
 
 #include <paludis/resolver/resolver.hh>
+#include <paludis/resolver/resolved.hh>
 #include <paludis/resolver/package_or_block_dep_spec.hh>
 #include <paludis/resolver/decision_utils.hh>
 #include <paludis/resolver/job_lists.hh>

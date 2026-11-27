@@ -20,8 +20,6 @@
 #ifndef PALUDIS_GUARD_PALUDIS_RESOLVER_RESOLVED_FWD_HH
 #define PALUDIS_GUARD_PALUDIS_RESOLVER_RESOLVED_FWD_HH 1
 
-#include <paludis/resolver/resolved.hh>
-
 namespace paludis
 {
     namespace resolver

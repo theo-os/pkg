@@ -32,6 +32,7 @@
 #include <paludis/util/join.hh>
 #include <paludis/util/process.hh>
 #include <paludis/resolver/job_list.hh>
+#include <paludis/resolver/resolved.hh>
 #include <paludis/resolver/job_lists.hh>
 #include <paludis/resolver/job.hh>
 #include <paludis/resolver/job_requirements.hh>

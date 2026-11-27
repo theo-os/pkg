@@ -20,6 +20,7 @@
 #include "cmd_resolve_dump.hh"
 
 #include <paludis/resolver/resolver.hh>
+#include <paludis/resolver/resolved.hh>
 #include <paludis/resolver/resolvent.hh>
 #include <paludis/resolver/sanitised_dependencies.hh>
 #include <paludis/resolver/resolution.hh>

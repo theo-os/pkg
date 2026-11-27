@@ -45,6 +45,7 @@
 #include <paludis/util/enum_iterator.hh>
 
 #include <paludis/resolver/resolutions_by_resolvent.hh>
+#include <paludis/resolver/resolved.hh>
 #include <paludis/resolver/reason.hh>
 #include <paludis/resolver/sanitised_dependencies.hh>
 #include <paludis/resolver/resolution.hh>
