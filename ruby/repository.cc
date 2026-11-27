@@ -450,8 +450,8 @@ namespace
             if (2 != argc)
                 rb_raise(rb_eArgError, "FakeInstalledRepository.new expects two arguments, but got %d", argc);
 
-            std::shared_ptr<Repository> * r = new std::shared_ptr<Repository>(new
-                    FakeInstalledRepository(make_named_values<FakeInstalledRepositoryParams>(
+            std::shared_ptr<Repository> * r = new std::shared_ptr<Repository>(
+                    std::make_shared<FakeInstalledRepository>(make_named_values<FakeInstalledRepositoryParams>(
                             n::environment() = value_to_environment(argv[0]).get(),
                             n::name() = RepositoryName(StringValuePtr(argv[1])),
                             n::suitable_destination() = true,

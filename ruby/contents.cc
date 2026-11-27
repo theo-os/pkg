@@ -108,7 +108,7 @@ namespace
         std::shared_ptr<Contents> * ptr(0);
         try
         {
-            ptr = new std::shared_ptr<Contents>(new Contents());
+            ptr = new std::shared_ptr<Contents>(std::make_shared<Contents>());
             VALUE tdata(Common<std::shared_ptr<Contents>>::wrap(self, ptr));
             rb_obj_call_init(tdata, 0, 0);
             return tdata;
