@@ -224,7 +224,7 @@ struct MetadataPackageIDKeyWrapper :
 
     const std::string pretty_print_value(
             const PrettyPrinter &,
-            const PrettyPrintOptions &) const override
+            const PrettyPrintOptions &) const override PALUDIS_ATTRIBUTE((noreturn))
     {
         throw PythonMethodNotImplemented("MetadataPackageIDKey", "pretty_print_value");
     }
@@ -573,7 +573,7 @@ struct MetadataCollectionKeyWrapper :
 
     const std::string pretty_print_value(
             const PrettyPrinter &,
-            const PrettyPrintOptions &) const override
+            const PrettyPrintOptions &) const override PALUDIS_ATTRIBUTE((noreturn))
     {
         throw PythonMethodNotImplemented("MetadataCollectionKey", "pretty_print_value");
     }
@@ -627,7 +627,7 @@ struct MetadataSpecTreeKeyWrapper :
 
     const std::string pretty_print_value(
             const PrettyPrinter &,
-            const PrettyPrintOptions &) const override
+            const PrettyPrintOptions &) const override PALUDIS_ATTRIBUTE((noreturn))
     {
         throw PythonMethodNotImplemented("MetadataSpecTreeKey", "pretty_print_value");
     }
@@ -692,7 +692,7 @@ struct MetadataSpecTreeKeyWrapper<FetchableURISpecTree> :
 
     const std::string pretty_print_value(
             const PrettyPrinter &,
-            const PrettyPrintOptions &) const override
+            const PrettyPrintOptions &) const override PALUDIS_ATTRIBUTE((noreturn))
     {
         throw PythonMethodNotImplemented("MetadataSpecTreeKey", "pretty_print_value");
     }
@@ -757,7 +757,7 @@ struct MetadataSpecTreeKeyWrapper<DependencySpecTree> :
 
     const std::string pretty_print_value(
             const PrettyPrinter &,
-            const PrettyPrintOptions &) const override
+            const PrettyPrintOptions &) const override PALUDIS_ATTRIBUTE((noreturn))
     {
         throw PythonMethodNotImplemented("MetadataSpecTreeKey", "pretty_print_value");
     }
