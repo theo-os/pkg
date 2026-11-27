@@ -232,6 +232,22 @@ if [[ -z "${PALUDIS_DO_NOTHING_SANDBOXY}" ]] ; then
         esandbox allow_net --connect \
             unix:/var/run/nscd/socket \
             unix:/run/nscd/socket
+
+        # syd-3 confines reads too, and its paludis profile only lets them into
+        # /var/db/paludis. Repositories can live anywhere, e.g. under ROOT when
+        # installing into a chroot, so let this phase read the parts of them it
+        # sources: profiles, exlibs, eclasses and the package's own directory.
+        if [[ $(esandbox api) == 3 ]]; then
+            for paludis_d in ${EXLIBSDIRS} ${ECLASSDIRS} \
+                    ${PALUDIS_PROFILES_DIRS} ${PALUDIS_PROFILE_DIRS} ${PALUDIS_PROFILE_DIR} \
+                    ${EBUILD:+"${EBUILD%/*}"} ; do
+                # profiles name their parents relatively, so take the whole tree
+                [[ ${paludis_d} == */profiles/* ]] && paludis_d=${paludis_d%%/profiles/*}/profiles
+                esandbox allow_read "${paludis_d%/}/***"
+                esandbox allow_readdir "${paludis_d%/}/***"
+            done
+            unset paludis_d
+        fi
     fi
 fi
 
