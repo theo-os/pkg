@@ -23,6 +23,7 @@ RUN if ! chgrp tty /dev/tty 2>/dev/null; then \
     && eclectic env update \
     && source /etc/profile \
     && cave resolve -1z repository/{media,net,pyro,python,rust,scientific,x11} -x \
+    && cave sync \
     && cave resolve \
             --execute \
             --preserve-world \
