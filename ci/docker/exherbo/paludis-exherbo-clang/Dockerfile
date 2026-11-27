@@ -1,8 +1,12 @@
-FROM heirecka/exherbo-x86_64-pc-linux-gnu-gcc-with-clang:14
+FROM exherbo/exherbo-x86_64-pc-linux-gnu-gcc-base:latest
 MAINTAINER Heiko Becker <heirecka@exherbo.org>
 
 # Build generic binaries
 COPY ./config/bashrc /etc/paludis/bashrc
+
+# Switch to option.conf.d layout
+RUN rm /etc/paludis/options.conf \
+    && mkdir /etc/paludis/options.conf.d
 
 COPY ./config/options/* /etc/paludis/options.conf.d/
 COPY ./config/sets/paludis-deps.conf /etc/paludis/sets/
@@ -18,10 +22,11 @@ RUN if ! chgrp tty /dev/tty 2>/dev/null; then \
     fi \
     && eclectic env update \
     && source /etc/profile \
+    && cave resolve -1z repository/{media,net,pyro,python,rust,scientific,x11} -x \
     && cave resolve \
             --execute \
             --preserve-world \
-            --lazy \
+            --complete \
             --keep-targets if-same \
             --keep if-same \
             --permit-old-version "*/*" \
@@ -34,7 +39,7 @@ RUN eclectic c++ set clang \
 
 # Clean up
 RUN rm -fr \
-        /var/log/paludis/* \
+        /var/log/paludis* \
         /var/cache/paludis/distfiles/* \
         /var/tmp/paludis/build/*
 
