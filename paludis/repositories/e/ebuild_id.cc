@@ -469,8 +469,12 @@ EbuildID::presource_eapi() const
             std::string value(line, value_start, std::string::npos == value_end
                               ? std::string::npos : value_end - value_start);
 
-            if ('\0' != quote && (std::string::npos == value_end || line.at(value_end++) != quote))
-                break;
+            if ('\0' != quote)
+            {
+                if (std::string::npos == value_end || line.at(value_end) != quote)
+                    break;
+                ++value_end;
+            }
 
             if (std::string::npos != value_end)
             {
