@@ -84,7 +84,7 @@ namespace
             try
             {
                 std::shared_ptr<const MetadataKey> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+                self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
                 return rb_str_new2(stringify(((*std::static_pointer_cast<const S_>(*self_ptr)).*m_)()).c_str());
             }
             catch (const std::exception & e)
@@ -106,133 +106,133 @@ namespace
 
         void visit(const MetadataValueKey<std::shared_ptr<const PackageID> > &)
         {
-            value = Data_Wrap_Struct(c_metadata_package_id_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_package_id_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataValueKey<std::string> &)
         {
-            value = Data_Wrap_Struct(c_metadata_string_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_string_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataValueKey<Slot> &)
         {
-            value = Data_Wrap_Struct(c_metadata_slot_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_slot_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataValueKey<long> &)
         {
-            value = Data_Wrap_Struct(c_metadata_size_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_size_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataValueKey<bool> &)
         {
-            value = Data_Wrap_Struct(c_metadata_size_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_size_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataTimeKey &)
         {
-            value = Data_Wrap_Struct(c_metadata_time_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_time_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataValueKey<std::shared_ptr<const Choices> > &)
         {
-            value = Data_Wrap_Struct(c_metadata_choices_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_choices_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataValueKey<FSPath> &)
         {
-            value = Data_Wrap_Struct(c_metadata_fsentry_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_fsentry_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSectionKey &)
         {
-            value = Data_Wrap_Struct(c_metadata_section_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_section_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<KeywordNameSet> &)
         {
-            value = Data_Wrap_Struct(c_metadata_keyword_name_set_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_keyword_name_set_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<Set<std::string> > &)
         {
-            value = Data_Wrap_Struct(c_metadata_string_set_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_string_set_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<Map<std::string, std::string> > &)
         {
-            value = Data_Wrap_Struct(c_metadata_string_string_map_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_string_string_map_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<Sequence<std::string> > &)
         {
-            value = Data_Wrap_Struct(c_metadata_string_sequence_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_string_sequence_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<FSPathSequence> &)
         {
-            value = Data_Wrap_Struct(c_metadata_fsentry_sequence_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_fsentry_sequence_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<Maintainers> &)
         {
-            value = Data_Wrap_Struct(c_metadata_maintainers_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_maintainers_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataCollectionKey<PackageIDSequence> &)
         {
-            value = Data_Wrap_Struct(c_metadata_package_id_sequence_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_package_id_sequence_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSpecTreeKey<LicenseSpecTree> &)
         {
-            value = Data_Wrap_Struct(c_metadata_license_spec_tree_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_license_spec_tree_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSpecTreeKey<DependencySpecTree> &)
         {
-            value = Data_Wrap_Struct(c_metadata_dependency_spec_tree_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_dependency_spec_tree_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSpecTreeKey<PlainTextSpecTree> &)
         {
-            value = Data_Wrap_Struct(c_metadata_plain_text_spec_tree_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_plain_text_spec_tree_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSpecTreeKey<RequiredUseSpecTree> &)
         {
-            value = Data_Wrap_Struct(c_metadata_required_use_spec_tree_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_required_use_spec_tree_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSpecTreeKey<FetchableURISpecTree> &)
         {
-            value = Data_Wrap_Struct(c_metadata_fetchable_uri_spec_tree_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_fetchable_uri_spec_tree_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
 
         void visit(const MetadataSpecTreeKey<SimpleURISpecTree> &)
         {
-            value = Data_Wrap_Struct(c_metadata_simple_uri_spec_tree_key, 0, &Common<std::shared_ptr<const MetadataKey> >::free,
+            value = Common<std::shared_ptr<const MetadataKey>>::wrap(c_metadata_simple_uri_spec_tree_key,
                     new std::shared_ptr<const MetadataKey>(mm));
         }
     };
@@ -247,7 +247,7 @@ namespace
     metadata_key_type(VALUE self)
     {
         std::shared_ptr<const MetadataKey> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
         return INT2FIX((*self_ptr)->type());
     }
 
@@ -263,7 +263,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return package_id_to_value((std::static_pointer_cast<const MetadataValueKey<std::shared_ptr<const PackageID> > >(*self_ptr))->parse_value());
         }
         catch (const std::exception & e)
@@ -284,7 +284,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return rb_str_new2((std::static_pointer_cast<const MetadataValueKey<std::string> >(*self_ptr))->parse_value().c_str());
         }
         catch (const std::exception & e)
@@ -305,7 +305,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return rb_str_new2(stringify((std::static_pointer_cast<const MetadataValueKey<Slot> >(*self_ptr))->parse_value().raw_value()).c_str());
         }
         catch (const std::exception & e)
@@ -326,7 +326,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return LONG2NUM((std::static_pointer_cast<const MetadataValueKey<long> >(*self_ptr))->parse_value());
         }
         catch (const std::exception & e)
@@ -347,7 +347,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return rb_str_new2(stringify((std::static_pointer_cast<const MetadataValueKey<FSPath> >(*self_ptr))->parse_value()).c_str());
         }
         catch (const std::exception & e)
@@ -368,7 +368,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return rb_time_new((std::static_pointer_cast<const MetadataTimeKey>(*self_ptr))->parse_value().seconds(), 0);
         }
         catch (const std::exception & e)
@@ -389,7 +389,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return choices_to_value(std::static_pointer_cast<const MetadataValueKey<std::shared_ptr<const Choices> > >(*self_ptr)->parse_value());
         }
         catch (const std::exception & e)
@@ -413,7 +413,7 @@ namespace
             try
             {
                 std::shared_ptr<const MetadataKey> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+                self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
                 std::shared_ptr<const T_> c = std::static_pointer_cast<const MetadataCollectionKey<T_> >(*self_ptr)->parse_value();
                 VALUE result (rb_ary_new());
                 for (const auto & item : *c)
@@ -442,7 +442,7 @@ namespace
             try
             {
                 std::shared_ptr<const MetadataKey> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+                self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
                 std::shared_ptr<const T_> c = std::static_pointer_cast<const MetadataCollectionKey<T_> >(*self_ptr)->parse_value();
                 VALUE result (rb_hash_new());
                 for (const auto & item : *c)
@@ -471,7 +471,7 @@ namespace
             try
             {
                 std::shared_ptr<const MetadataKey> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+                self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
                 std::shared_ptr<const PackageIDSequence> c = std::static_pointer_cast<const MetadataCollectionKey<PackageIDSequence> >(
                         *self_ptr)->parse_value();
                 VALUE result (rb_ary_new());
@@ -501,7 +501,7 @@ namespace
             try
             {
                 std::shared_ptr<const MetadataKey> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+                self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
                 std::shared_ptr<const T_> c = std::static_pointer_cast<const MetadataSpecTreeKey<T_> >(*self_ptr)->parse_value();
                 return dep_tree_to_value<T_>(c);
             }
@@ -525,7 +525,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             return uri_label_to_value((std::static_pointer_cast<const MetadataSpecTreeKey<FetchableURISpecTree> >(*self_ptr))->initial_label());
         }
         catch (const std::exception & e)
@@ -547,7 +547,7 @@ namespace
         try
         {
             std::shared_ptr<const MetadataKey> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
             const MetadataSpecTreeKey<DependencySpecTree> * real_self(visitor_cast<
                     const MetadataSpecTreeKey<DependencySpecTree> >(**self_ptr));
 
@@ -574,7 +574,7 @@ namespace
     metadata_section_key_each_metadata(VALUE self)
     {
         std::shared_ptr<const MetadataKey> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
         std::shared_ptr<const MetadataSectionKey> c = std::static_pointer_cast<const MetadataSectionKey>(*self_ptr);
         for (const auto & key : c->metadata())
         {
@@ -595,7 +595,7 @@ namespace
     metadata_section_key_subscript(VALUE self, VALUE raw_name)
     {
         std::shared_ptr<const MetadataKey> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const MetadataKey>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const MetadataKey>>::unwrap(self);
         std::shared_ptr<const MetadataSectionKey> c = std::static_pointer_cast<const MetadataSectionKey>(*self_ptr);
         MetadataSectionKey::MetadataConstIterator it((c)->find_metadata(StringValuePtr(raw_name)));
         if (c->end_metadata() == it)

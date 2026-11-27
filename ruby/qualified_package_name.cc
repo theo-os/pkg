@@ -60,7 +60,7 @@ namespace
             {
                 rb_raise(rb_eArgError, "QualifiedPackageName expects one or two arguments, but got %d",argc);
             }
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<QualifiedPackageName>::free, ptr));
+            VALUE tdata(Common<QualifiedPackageName>::wrap(self, ptr));
             rb_obj_call_init(tdata,argc, argv);
             return tdata;
         }
@@ -94,7 +94,7 @@ namespace
         fetch(VALUE self)
         {
             QualifiedPackageName * p;
-            Data_Get_Struct(self, QualifiedPackageName, p);
+            p = Common<QualifiedPackageName>::unwrap(self);
             return rb_str_new2(stringify((p->*m_)()).c_str());
         }
 
@@ -104,7 +104,7 @@ namespace
             try
             {
                 QualifiedPackageName * p;
-                Data_Get_Struct(self, QualifiedPackageName, p);
+                p = Common<QualifiedPackageName>::unwrap(self);
                 (p->*m_)() =  T_ ((StringValuePtr(str)));
                 return self;
             }
@@ -167,7 +167,7 @@ paludis::ruby::value_to_qualified_package_name(VALUE v)
     else if (rb_obj_is_kind_of(v, c_qualified_package_name))
     {
         QualifiedPackageName * v_ptr;
-        Data_Get_Struct(v, QualifiedPackageName, v_ptr);
+        v_ptr = Common<QualifiedPackageName>::unwrap(v);
         return *v_ptr;
     }
     else
@@ -180,7 +180,7 @@ VALUE
 paludis::ruby::qualified_package_name_to_value(const QualifiedPackageName & qpn)
 {
     QualifiedPackageName * qpn2(new QualifiedPackageName(qpn));
-    return Data_Wrap_Struct(c_qualified_package_name, 0, &Common<QualifiedPackageName>::free, qpn2);
+    return Common<QualifiedPackageName>::wrap(c_qualified_package_name, qpn2);
 }
 
 RegisterRubyClass::Register paludis_ruby_register_qualified_package_name PALUDIS_ATTRIBUTE((used))

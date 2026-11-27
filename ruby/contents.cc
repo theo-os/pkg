@@ -47,25 +47,25 @@ namespace
 
         void visit(const ContentsFileEntry &)
         {
-            value = Data_Wrap_Struct(c_contents_file_entry, 0, &Common<std::shared_ptr<const ContentsEntry> >::free,
+            value = Common<std::shared_ptr<const ContentsEntry>>::wrap(c_contents_file_entry,
                     new std::shared_ptr<const ContentsEntry>(mm));
         }
 
         void visit(const ContentsDirEntry &)
         {
-            value = Data_Wrap_Struct(c_contents_dir_entry, 0, &Common<std::shared_ptr<const ContentsEntry> >::free,
+            value = Common<std::shared_ptr<const ContentsEntry>>::wrap(c_contents_dir_entry,
                     new std::shared_ptr<const ContentsEntry>(mm));
         }
 
         void visit(const ContentsOtherEntry &)
         {
-            value = Data_Wrap_Struct(c_contents_other_entry, 0, &Common<std::shared_ptr<const ContentsEntry> >::free,
+            value = Common<std::shared_ptr<const ContentsEntry>>::wrap(c_contents_other_entry,
                     new std::shared_ptr<const ContentsEntry>(mm));
         }
 
         void visit(const ContentsSymEntry &)
         {
-            value = Data_Wrap_Struct(c_contents_sym_entry, 0, &Common<std::shared_ptr<const ContentsEntry> >::free,
+            value = Common<std::shared_ptr<const ContentsEntry>>::wrap(c_contents_sym_entry,
                     new std::shared_ptr<const ContentsEntry>(mm));
         }
     };
@@ -91,6 +91,17 @@ namespace
         return self;
     }
 
+    /* Contents.new makes a modifiable Contents; ones from a PackageID are const.
+     * Returns a raw pointer, kept alive by v, as callers may rb_yield, which can
+     * longjmp past a shared_ptr's destructor and leak it. */
+    const Contents *
+    value_to_readable_contents(VALUE v)
+    {
+        if (Common<std::shared_ptr<Contents>>::holds(v))
+            return Common<std::shared_ptr<Contents>>::unwrap(v)->get();
+        return Common<std::shared_ptr<const Contents>>::unwrap(v)->get();
+    }
+
     VALUE
     contents_new(VALUE self)
     {
@@ -98,7 +109,7 @@ namespace
         try
         {
             ptr = new std::shared_ptr<Contents>(new Contents());
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Contents> >::free, ptr));
+            VALUE tdata(Common<std::shared_ptr<Contents>>::wrap(self, ptr));
             rb_obj_call_init(tdata, 0, 0);
             return tdata;
         }
@@ -122,9 +133,9 @@ namespace
             try
             {
                 std::shared_ptr<Contents> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<Contents>, self_ptr);
+                self_ptr = Common<std::shared_ptr<Contents>>::unwrap(self);
                 std::shared_ptr<const ContentsEntry> * v_ptr;
-                Data_Get_Struct(v, std::shared_ptr<const ContentsEntry>, v_ptr);
+                v_ptr = Common<std::shared_ptr<const ContentsEntry>>::unwrap(v);
                 (*self_ptr)->add(*v_ptr);
                 return self;
             }
@@ -148,10 +159,8 @@ namespace
     VALUE
     contents_each(VALUE self)
     {
-        std::shared_ptr<Contents> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<Contents>, ptr);
-
-        for (const auto & entry : *(*ptr))
+        const Contents * const contents(value_to_readable_contents(self));
+        for (const auto & entry : *contents)
             rb_yield(contents_entry_to_value(entry));
         return self;
     }
@@ -180,7 +189,7 @@ namespace
                 {
                     rb_raise(rb_eArgError, "ContentsEntry expects one argument, but got %d",argc);
                 }
-                VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<const ContentsEntry> >::free, ptr));
+                VALUE tdata(Common<std::shared_ptr<const ContentsEntry>>::wrap(self, ptr));
                 rb_obj_call_init(tdata, argc, argv);
                 return tdata;
             }
@@ -206,7 +215,7 @@ namespace
             {
                 rb_raise(rb_eArgError, "ContentsSymEntry expects two arguments, but got %d",argc);
             }
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<const ContentsEntry> >::free, ptr));
+            VALUE tdata(Common<std::shared_ptr<const ContentsEntry>>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -231,7 +240,7 @@ namespace
             {
                 rb_raise(rb_eArgError, "ContentsSymEntry expects three arguments, but got %d",argc);
             }
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<const ContentsEntry> >::free, ptr));
+            VALUE tdata(Common<std::shared_ptr<const ContentsEntry>>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -251,7 +260,7 @@ namespace
     contents_entry_location_key(VALUE self)
     {
         std::shared_ptr<const ContentsEntry> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const ContentsEntry>, ptr);
+        ptr = Common<std::shared_ptr<const ContentsEntry>>::unwrap(self);
         return metadata_key_to_value((*ptr)->location_key());
     }
 
@@ -259,7 +268,7 @@ namespace
     contents_file_entry_part_key(VALUE self)
     {
         std::shared_ptr<const ContentsEntry> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const ContentsEntry>, ptr);
+        ptr = Common<std::shared_ptr<const ContentsEntry>>::unwrap(self);
         return metadata_key_to_value((std::static_pointer_cast<const ContentsFileEntry>(*ptr))->part_key());
     }
 
@@ -272,7 +281,7 @@ namespace
     contents_sym_entry_target_key(VALUE self)
     {
         std::shared_ptr<const ContentsEntry> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const ContentsEntry>, ptr);
+        ptr = Common<std::shared_ptr<const ContentsEntry>>::unwrap(self);
         return metadata_key_to_value((std::static_pointer_cast<const ContentsSymEntry>(*ptr))->target_key());
     }
 
@@ -280,7 +289,7 @@ namespace
     contents_sym_entry_part_key(VALUE self)
     {
         std::shared_ptr<const ContentsEntry> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const ContentsEntry>, ptr);
+        ptr = Common<std::shared_ptr<const ContentsEntry>>::unwrap(self);
         return metadata_key_to_value((std::static_pointer_cast<const ContentsSymEntry>(*ptr))->part_key());
     }
 
@@ -294,7 +303,7 @@ namespace
     contents_entry_each_metadata(VALUE self)
     {
         std::shared_ptr<const ContentsEntry> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const ContentsEntry>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const ContentsEntry>>::unwrap(self);
         for (const auto & key : (*self_ptr)->metadata())
         {
             VALUE val(metadata_key_to_value(key));
@@ -380,7 +389,7 @@ paludis::ruby::contents_to_value(std::shared_ptr<const Contents> m)
     try
     {
         m_ptr = new std::shared_ptr<const Contents>(m);
-        return Data_Wrap_Struct(c_contents, 0, &Common<std::shared_ptr<const Contents> >::free, m_ptr);
+        return Common<std::shared_ptr<const Contents>>::wrap(c_contents, m_ptr);
     }
     catch (const std::exception & e)
     {

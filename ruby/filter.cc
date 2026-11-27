@@ -48,7 +48,7 @@ namespace
         try
         {
             ptr = new filter::All();
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 0, &self);
             return data;
         }
@@ -66,7 +66,7 @@ namespace
         try
         {
             ptr = new filter::NotMasked();
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 0, &self);
             return data;
         }
@@ -85,7 +85,7 @@ namespace
         {
             FSPath root(StringValuePtr(root_v));
             ptr = new filter::InstalledAtRoot(root);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &root_v);
             return data;
         }
@@ -105,7 +105,7 @@ namespace
             Filter f1(value_to_filter(f1_v));
             Filter f2(value_to_filter(f2_v));
             ptr = new filter::And(f1, f2);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 2, &f1_v);
             return data;
         }
@@ -146,7 +146,7 @@ namespace
             else
                 rb_raise(rb_eTypeError, "Can't convert %s into an Action subclass", rb_obj_classname(action_class));
 
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &action_class);
             return data;
         }
@@ -171,7 +171,7 @@ namespace
         {
             std::shared_ptr<const PackageID> id = value_to_package_id(id_v);
             ptr = new filter::SameSlot(id);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &id_v);
             return data;
         }
@@ -196,7 +196,7 @@ namespace
         {
             SlotName s(std::string(StringValuePtr(s_v)));
             ptr = new filter::Slot(s);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &s_v);
             return data;
         }
@@ -220,7 +220,7 @@ namespace
         try
         {
             ptr = new filter::NoSlot;
-            VALUE data(Data_Wrap_Struct(self_v, 0, &Common<Filter>::free, ptr));
+            VALUE data(Common<Filter>::wrap(self_v, ptr));
             rb_obj_call_init(data, 0, &self_v);
             return data;
         }
@@ -329,7 +329,7 @@ paludis::ruby::value_to_filter(VALUE v)
     if (rb_obj_is_kind_of(v, c_filter))
     {
         Filter * f_ptr;
-        Data_Get_Struct(v, Filter, f_ptr);
+        f_ptr = Common<Filter>::unwrap(v);
         return *f_ptr;
     }
     else
@@ -340,7 +340,7 @@ VALUE
 paludis::ruby::filter_to_value(const Filter & v)
 {
     Filter * vv(new Filter(v));
-    return Data_Wrap_Struct(c_filter, 0, &Common<Filter>::free, vv);
+    return Common<Filter>::wrap(c_filter, vv);
 }
 
 RegisterRubyClass::Register paludis_ruby_register_filter PALUDIS_ATTRIBUTE((used))

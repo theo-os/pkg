@@ -411,7 +411,7 @@ paludis::ruby::choices_to_value(const std::shared_ptr<const Choices> & m)
     try
     {
         m_ptr = new std::shared_ptr<const Choices>(m);
-        return Data_Wrap_Struct(c_choices, 0, &Common<std::shared_ptr<const Choices> >::free, m_ptr);
+        return Common<std::shared_ptr<const Choices>>::wrap(c_choices, m_ptr);
     }
     catch (const std::exception & e)
     {
@@ -426,7 +426,7 @@ paludis::ruby::value_to_choices(VALUE v)
     if (rb_obj_is_kind_of(v, c_choices))
     {
         std::shared_ptr<const Choices> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<const Choices>, v_ptr);
+        v_ptr = Common<std::shared_ptr<const Choices>>::unwrap(v);
         return *v_ptr;
     }
     else
@@ -442,7 +442,7 @@ paludis::ruby::choice_to_value(const std::shared_ptr<const Choice> & m)
     try
     {
         m_ptr = new std::shared_ptr<const Choice>(m);
-        return Data_Wrap_Struct(c_choice, 0, &Common<std::shared_ptr<const Choice> >::free, m_ptr);
+        return Common<std::shared_ptr<const Choice>>::wrap(c_choice, m_ptr);
     }
     catch (const std::exception & e)
     {
@@ -457,7 +457,7 @@ paludis::ruby::value_to_choice(VALUE v)
     if (rb_obj_is_kind_of(v, c_choice))
     {
         std::shared_ptr<const Choice> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<const Choice>, v_ptr);
+        v_ptr = Common<std::shared_ptr<const Choice>>::unwrap(v);
         return *v_ptr;
     }
     else
@@ -473,7 +473,7 @@ paludis::ruby::choice_value_to_value(const std::shared_ptr<const ChoiceValue> & 
     try
     {
         m_ptr = new std::shared_ptr<const ChoiceValue>(m);
-        return Data_Wrap_Struct(c_choice_value, 0, &Common<std::shared_ptr<const ChoiceValue> >::free, m_ptr);
+        return Common<std::shared_ptr<const ChoiceValue>>::wrap(c_choice_value, m_ptr);
     }
     catch (const std::exception & e)
     {
@@ -488,7 +488,7 @@ paludis::ruby::value_to_choice_value(VALUE v)
     if (rb_obj_is_kind_of(v, c_choice_value))
     {
         std::shared_ptr<const ChoiceValue> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<const ChoiceValue>, v_ptr);
+        v_ptr = Common<std::shared_ptr<const ChoiceValue>>::unwrap(v);
         return *v_ptr;
     }
     else

@@ -51,7 +51,7 @@ namespace
             {
                 FilteredGenerator fg(value_to_filtered_generator(fg_v));
                 ptr = new T_(fg);
-                VALUE data(Data_Wrap_Struct(self, 0, &Common<Selection>::free, ptr));
+                VALUE data(Common<Selection>::wrap(self, ptr));
                 rb_obj_call_init(data, 0, &self);
                 return data;
             }
@@ -225,7 +225,7 @@ paludis::ruby::value_to_selection(VALUE v)
     if (rb_obj_is_kind_of(v, c_selection))
     {
         Selection * f_ptr;
-        Data_Get_Struct(v, Selection, f_ptr);
+        f_ptr = Common<Selection>::unwrap(v);
         return *f_ptr;
     }
     else

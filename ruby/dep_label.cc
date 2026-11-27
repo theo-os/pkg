@@ -65,37 +65,37 @@ namespace
 
         void visit(const URIMirrorsThenListedLabel &)
         {
-            value = Data_Wrap_Struct(c_uri_mirrors_then_listed_label, 0, &Common<std::shared_ptr<const URILabel> >::free,
+            value = Common<std::shared_ptr<const URILabel>>::wrap(c_uri_mirrors_then_listed_label,
                     new std::shared_ptr<const URILabel>(mm));
         }
 
         void visit(const URIMirrorsOnlyLabel &)
         {
-            value = Data_Wrap_Struct(c_uri_mirrors_only_label, 0, &Common<std::shared_ptr<const URILabel> >::free,
+            value = Common<std::shared_ptr<const URILabel>>::wrap(c_uri_mirrors_only_label,
                     new std::shared_ptr<const URILabel>(mm));
         }
 
         void visit(const URIListedOnlyLabel &)
         {
-            value = Data_Wrap_Struct(c_uri_listed_only_label, 0, &Common<std::shared_ptr<const URILabel> >::free,
+            value = Common<std::shared_ptr<const URILabel>>::wrap(c_uri_listed_only_label,
                     new std::shared_ptr<const URILabel>(mm));
         }
 
         void visit(const URIListedThenMirrorsLabel &)
         {
-            value = Data_Wrap_Struct(c_uri_listed_then_mirrors_label, 0, &Common<std::shared_ptr<const URILabel> >::free,
+            value = Common<std::shared_ptr<const URILabel>>::wrap(c_uri_listed_then_mirrors_label,
                     new std::shared_ptr<const URILabel>(mm));
         }
 
         void visit(const URILocalMirrorsOnlyLabel &)
         {
-            value = Data_Wrap_Struct(c_uri_local_mirrors_only_label, 0, &Common<std::shared_ptr<const URILabel> >::free,
+            value = Common<std::shared_ptr<const URILabel>>::wrap(c_uri_local_mirrors_only_label,
                     new std::shared_ptr<const URILabel>(mm));
         }
 
         void visit(const URIManualOnlyLabel &)
         {
-            value = Data_Wrap_Struct(c_uri_manual_only_label, 0, &Common<std::shared_ptr<const URILabel> >::free,
+            value = Common<std::shared_ptr<const URILabel>>::wrap(c_uri_manual_only_label,
                     new std::shared_ptr<const URILabel>(mm));
         }
     };
@@ -120,7 +120,7 @@ namespace
     uri_label_text(VALUE self)
     {
         std::shared_ptr<const URILabel> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const URILabel>, ptr);
+        ptr = Common<std::shared_ptr<const URILabel>>::unwrap(self);
         return rb_str_new2((*ptr)->text().c_str());
     }
 
@@ -136,55 +136,55 @@ namespace
 
         void visit(const DependenciesBuildLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_build_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_build_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesTestLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_test_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_test_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesRunLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_run_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_run_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesPostLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_post_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_post_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesInstallLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_install_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_install_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesFetchLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_fetch_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_fetch_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesSuggestionLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_suggestion_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_suggestion_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesRecommendationLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_recommendation_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_recommendation_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
 
         void visit(const DependenciesCompileAgainstLabel &)
         {
-            value = Data_Wrap_Struct(c_dependencies_compile_against_label, 0, &Common<std::shared_ptr<const DependenciesLabel> >::free,
+            value = Common<std::shared_ptr<const DependenciesLabel>>::wrap(c_dependencies_compile_against_label,
                     new std::shared_ptr<const DependenciesLabel>(mm));
         }
     };
@@ -209,7 +209,7 @@ namespace
     dependencies_label_text(VALUE self)
     {
         std::shared_ptr<const DependenciesLabel> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const DependenciesLabel>, ptr);
+        ptr = Common<std::shared_ptr<const DependenciesLabel>>::unwrap(self);
         return rb_str_new2((*ptr)->text().c_str());
     }
 
@@ -308,7 +308,7 @@ paludis::ruby::value_to_dependencies_label(VALUE v)
         if (rb_obj_is_kind_of(v, c_dependencies_label))
         {
             std::shared_ptr<const DependenciesLabel> * ptr;
-            Data_Get_Struct(v, std::shared_ptr<const DependenciesLabel>, ptr);
+            ptr = Common<std::shared_ptr<const DependenciesLabel>>::unwrap(v);
             return *ptr;
         }
         else

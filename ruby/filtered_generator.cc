@@ -41,7 +41,7 @@ namespace
             Generator g(value_to_generator(generator));
             Filter f(value_to_filter(filter));
             ptr = new FilteredGenerator(g, f);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<FilteredGenerator>::free, ptr));
+            VALUE data(Common<FilteredGenerator>::wrap(self, ptr));
             rb_obj_call_init(data, 2, &self);
             return data;
         }
@@ -145,7 +145,7 @@ paludis::ruby::value_to_filtered_generator(VALUE v)
     if (rb_obj_is_kind_of(v, c_filtered_generator))
     {
         FilteredGenerator * f_ptr;
-        Data_Get_Struct(v, FilteredGenerator, f_ptr);
+        f_ptr = Common<FilteredGenerator>::unwrap(v);
         return *f_ptr;
     }
     else
@@ -159,7 +159,7 @@ VALUE
 paludis::ruby::filtered_generator_to_value(const FilteredGenerator & v)
 {
     FilteredGenerator * vv(new FilteredGenerator(v));
-    return Data_Wrap_Struct(c_filtered_generator, 0, &Common<FilteredGenerator>::free, vv);
+    return Common<FilteredGenerator>::wrap(c_filtered_generator, vv);
 }
 
 RegisterRubyClass::Register paludis_ruby_register_filtered_generator PALUDIS_ATTRIBUTE((used))

@@ -192,6 +192,12 @@ module Paludis
             assert_kind_of Contents, contents
         end
 
+        def test_contents_read_only
+            assert_raise TypeError do
+                contents.add(ContentsFileEntry.new('/test/other', 'a'))
+            end
+        end
+
         def test_contents_entries
             assert_kind_of Array, entries
             assert_equal 3, entries.length

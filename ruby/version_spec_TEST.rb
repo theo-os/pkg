@@ -52,6 +52,13 @@ module Paludis
             assert_operator v1, :<=, v2
         end
 
+        def test_compare_other_types
+            v = VersionSpec.new("1")
+            assert_nil v <=> QualifiedPackageName.new("foo/bar")
+            assert_nil v <=> "1"
+            assert_not_equal v, QualifiedPackageName.new("foo/bar")
+        end
+
         def test_to_s
             assert_equal "0.1_alpha2", VersionSpec.new("0.1_alpha2").to_s
         end

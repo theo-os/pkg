@@ -48,7 +48,7 @@ namespace
         try
         {
             ptr = new generator::All();
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 0, &self);
             return data;
         }
@@ -119,7 +119,7 @@ namespace
             std::shared_ptr<const PackageID> id(value_to_package_id(id_v, true));
             MatchPackageOptions options(value_to_match_package_options(options_v));
             ptr = new generator::Matches(*spec, id, options);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 2, &spec_v);
             return data;
         }
@@ -138,7 +138,7 @@ namespace
         {
             CategoryNamePart name(StringValuePtr(name_v));
             ptr = new generator::Category(name);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &name_v);
             return data;
         }
@@ -157,7 +157,7 @@ namespace
         {
             QualifiedPackageName name(value_to_qualified_package_name(name_v));
             ptr = new generator::Package(name);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &name_v);
             return data;
         }
@@ -176,7 +176,7 @@ namespace
         {
             RepositoryName name(StringValuePtr(name_v));
             ptr = new generator::InRepository(name);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &name_v);
             return data;
         }
@@ -195,7 +195,7 @@ namespace
         {
             RepositoryName name(StringValuePtr(name_v));
             ptr = new generator::FromRepository(name);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &name_v);
             return data;
         }
@@ -215,7 +215,7 @@ namespace
             Generator f1(value_to_generator(f1_v));
             Generator f2(value_to_generator(f2_v));
             ptr = new generator::Intersection(f1, f2);
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 2, &f1_v);
             return data;
         }
@@ -254,7 +254,7 @@ namespace
             else
                 rb_raise(rb_eTypeError, "Can't convert %s into an Action subclass", rb_obj_classname(action_class));
 
-            VALUE data(Data_Wrap_Struct(self, 0, &Common<Generator>::free, ptr));
+            VALUE data(Common<Generator>::wrap(self, ptr));
             rb_obj_call_init(data, 1, &action_class);
             return data;
         }
@@ -365,7 +365,7 @@ paludis::ruby::value_to_generator(VALUE v)
     if (rb_obj_is_kind_of(v, c_generator))
     {
         Generator * f_ptr;
-        Data_Get_Struct(v, Generator, f_ptr);
+        f_ptr = Common<Generator>::unwrap(v);
         return *f_ptr;
     }
     else
@@ -376,7 +376,7 @@ VALUE
 paludis::ruby::generator_to_value(const Generator & v)
 {
     Generator * vv(new Generator(v));
-    return Data_Wrap_Struct(c_generator, 0, &Common<Generator>::free, vv);
+    return Common<Generator>::wrap(c_generator, vv);
 }
 
 RegisterRubyClass::Register paludis_ruby_register_generator PALUDIS_ATTRIBUTE((used))

@@ -179,7 +179,7 @@ namespace
         fetch(VALUE self)
         {
             std::shared_ptr<Environment> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
             return (((**self_ptr).*m_)()) ? metadata_key_to_value(((**self_ptr).*m_)()) : Qnil;
         }
     };
@@ -190,7 +190,7 @@ namespace
         if (rb_obj_is_kind_of(v, c_paludis_environment))
         {
             std::shared_ptr<Environment> * v_ptr;
-            Data_Get_Struct(v, std::shared_ptr<Environment>, v_ptr);
+            v_ptr = Common<std::shared_ptr<Environment>>::unwrap(v);
             return std::static_pointer_cast<PaludisEnvironment>(*v_ptr);
         }
         else
@@ -224,7 +224,7 @@ namespace
                 rb_raise(rb_eArgError, "PaludisEnvironment.new expects one or zero arguments, but got %d", argc);
 
             std::shared_ptr<Environment> * e = new std::shared_ptr<Environment>(std::make_shared<PaludisEnvironment>(config_suffix));
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Environment> >::free, e));
+            VALUE tdata(Common<std::shared_ptr<Environment>>::wrap(self, e));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -246,7 +246,7 @@ namespace
         try
         {
             std::shared_ptr<Environment> * e = new std::shared_ptr<Environment>(std::make_shared<TestEnvironment>());
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Environment> >::free, e));
+            VALUE tdata(Common<std::shared_ptr<Environment>>::wrap(self, e));
             rb_obj_call_init(tdata, 0, &self);
             return tdata;
         }
@@ -285,7 +285,7 @@ namespace
             std::shared_ptr<Environment> * e = new std::shared_ptr<Environment>(EnvironmentFactory::get_instance()->create(
                         StringValuePtr(spec)));
 
-            VALUE tdata(Data_Wrap_Struct(c_environment, 0, &Common<std::shared_ptr<Environment> >::free, e));
+            VALUE tdata(Common<std::shared_ptr<Environment>>::wrap(c_environment, e));
             return tdata;
         }
         catch (const std::exception & e)
@@ -310,7 +310,7 @@ namespace
             if (1 == argc || 2 == argc)
             {
                 std::shared_ptr<Environment> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+                self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
                 return qualified_package_name_to_value((*self_ptr)->fetch_unique_qualified_package_name(
                                 PackageNamePart(StringValuePtr(argv[0])), 2 == argc ? value_to_filter(argv[1]) : filter::All()));
             }
@@ -337,7 +337,7 @@ namespace
         try
         {
             std::shared_ptr<Environment> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
 
             if (rb_block_given_p())
             {
@@ -371,7 +371,7 @@ namespace
         try
         {
             std::shared_ptr<Environment> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
 
             return repository_to_value((*self_ptr)->fetch_repository(RepositoryName(StringValuePtr(name))));
         }
@@ -393,7 +393,7 @@ namespace
         try
         {
             std::shared_ptr<Environment> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
 
             return (*self_ptr)->more_important_than(RepositoryName(StringValuePtr(name1)),
                     RepositoryName(StringValuePtr(name2))) ? Qtrue : Qfalse;
@@ -416,7 +416,7 @@ namespace
         try
         {
             std::shared_ptr<Environment> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
 
             return ((*self_ptr)->has_repository_named(RepositoryName(StringValuePtr(name)))) ? true : false;
         }
@@ -438,7 +438,7 @@ namespace
         try
         {
             std::shared_ptr<Environment> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Environment>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Environment>>::unwrap(self);
 
             std::shared_ptr<Repository> repo(value_to_repository(repo_v));
 
@@ -528,7 +528,7 @@ paludis::ruby::value_to_environment(VALUE v)
     if (rb_obj_is_kind_of(v, c_environment))
     {
         std::shared_ptr<Environment> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<Environment>, v_ptr);
+        v_ptr = Common<std::shared_ptr<Environment>>::unwrap(v);
         return *v_ptr;
     }
     else

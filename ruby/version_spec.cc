@@ -48,7 +48,7 @@ namespace
         try
         {
             ptr = new VersionSpec(std::string(StringValuePtr(s)), user_version_spec_options());
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<VersionSpec>::free, ptr));
+            VALUE tdata(Common<VersionSpec>::wrap(self, ptr));
             rb_obj_call_init(tdata, 1, &s);
             return tdata;
         }
@@ -191,7 +191,7 @@ paludis::ruby::value_to_version_spec(VALUE v)
     else if (rb_obj_is_kind_of(v, c_version_spec))
     {
         VersionSpec * v_ptr;
-        Data_Get_Struct(v, VersionSpec, v_ptr);
+        v_ptr = Common<VersionSpec>::unwrap(v);
         return *v_ptr;
     }
     else
@@ -204,7 +204,7 @@ VALUE
 paludis::ruby::version_spec_to_value(const VersionSpec & v)
 {
     VersionSpec * vv(new VersionSpec(v));
-    return Data_Wrap_Struct(c_version_spec, 0, &Common<VersionSpec>::free, vv);
+    return Common<VersionSpec>::wrap(c_version_spec, vv);
 }
 
 RegisterRubyClass::Register paludis_ruby_register_version_spec PALUDIS_ATTRIBUTE((used))

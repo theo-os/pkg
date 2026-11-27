@@ -44,7 +44,7 @@ namespace
     package_id_canonical_form(VALUE self, VALUE cf)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             return rb_str_new2(((*self_ptr)->canonical_form(static_cast<PackageIDCanonicalForm>(NUM2INT(cf)))).c_str());
@@ -67,7 +67,7 @@ namespace
     package_id_name(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             return qualified_package_name_to_value((*self_ptr)->name());
@@ -90,7 +90,7 @@ namespace
     package_id_uniquely_identifying_spec(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             return package_dep_spec_to_value((*self_ptr)->uniquely_identifying_spec());
@@ -114,7 +114,7 @@ namespace
     {
         std::shared_ptr<const PackageID> * self_ptr;
         std::shared_ptr<const SupportsActionTestBase> test_ptr(value_to_supports_action_test_base(test));
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             return (*self_ptr)->supports_action(*test_ptr) ? Qtrue : Qfalse;
@@ -138,7 +138,7 @@ namespace
     {
         std::shared_ptr<const PackageID> * self_ptr;
         std::shared_ptr<Action> a_ptr(value_to_action(test));
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             (*self_ptr)->perform_action(*a_ptr);
@@ -161,7 +161,7 @@ namespace
     package_id_version(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             return version_spec_to_value((*self_ptr)->version());
@@ -184,7 +184,7 @@ namespace
     package_id_repository_name(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             return rb_str_new2(stringify((*self_ptr)->repository_name()).c_str());
@@ -207,7 +207,7 @@ namespace
     package_id_subscript(VALUE self, VALUE raw_name)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             PackageID::MetadataConstIterator it((*self_ptr)->find_metadata(StringValuePtr(raw_name)));
@@ -233,7 +233,7 @@ namespace
     package_id_each_metadata(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             for (const auto & key : (*self_ptr)->metadata())
@@ -261,7 +261,7 @@ namespace
     package_id_masks(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         VALUE result(rb_ary_new());
         try
         {
@@ -289,7 +289,7 @@ namespace
     package_id_overridden_masks(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         VALUE result(rb_ary_new());
         try
         {
@@ -319,7 +319,7 @@ namespace
     package_id_contents(VALUE self)
     {
         std::shared_ptr<const PackageID> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+        self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
         try
         {
             auto contents((*self_ptr)->contents());
@@ -351,7 +351,7 @@ namespace
         fetch(VALUE self)
         {
             std::shared_ptr<const PackageID> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+            self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
             try
             {
                 return (self_ptr->get()->*m_)() ? Qtrue : Qfalse;
@@ -470,7 +470,7 @@ namespace
             try
             {
                 std::shared_ptr<const PackageID> * self_ptr;
-                Data_Get_Struct(self, std::shared_ptr<const PackageID>, self_ptr);
+                self_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(self);
                 std::shared_ptr<const MetadataKey> ptr = (((**self_ptr).*m_)());
 
                 if (ptr)
@@ -567,7 +567,7 @@ paludis::ruby::package_id_to_value(std::shared_ptr<const PackageID> m)
     try
     {
         m_ptr = new std::shared_ptr<const PackageID>(m);
-        return Data_Wrap_Struct(c_package_id, 0, &Common<std::shared_ptr<const PackageID> >::free, m_ptr);
+        return Common<std::shared_ptr<const PackageID>>::wrap(c_package_id, m_ptr);
     }
     catch (const std::exception & e)
     {
@@ -585,7 +585,7 @@ paludis::ruby::value_to_package_id(VALUE v, bool nil_ok)
     if (rb_obj_is_kind_of(v, c_package_id))
     {
         std::shared_ptr<const PackageID> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<const PackageID>, v_ptr);
+        v_ptr = Common<std::shared_ptr<const PackageID>>::unwrap(v);
         return *v_ptr;
     }
     else

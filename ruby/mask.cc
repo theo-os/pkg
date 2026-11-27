@@ -47,25 +47,25 @@ namespace
 
         void visit(const UserMask &)
         {
-            value = Data_Wrap_Struct(c_user_mask, 0, &Common<std::shared_ptr<const Mask> >::free,
+            value = Common<std::shared_ptr<const Mask>>::wrap(c_user_mask,
                     new std::shared_ptr<const Mask>(mm));
         }
 
         void visit(const UnacceptedMask &)
         {
-            value = Data_Wrap_Struct(c_unaccepted_mask, 0, &Common<std::shared_ptr<const Mask> >::free,
+            value = Common<std::shared_ptr<const Mask>>::wrap(c_unaccepted_mask,
                     new std::shared_ptr<const Mask>(mm));
         }
 
         void visit(const UnsupportedMask &)
         {
-            value = Data_Wrap_Struct(c_unsupported_mask, 0, &Common<std::shared_ptr<const Mask> >::free,
+            value = Common<std::shared_ptr<const Mask>>::wrap(c_unsupported_mask,
                     new std::shared_ptr<const Mask>(mm));
         }
 
         void visit(const RepositoryMask &)
         {
-            value = Data_Wrap_Struct(c_repository_mask, 0, &Common<std::shared_ptr<const Mask> >::free,
+            value = Common<std::shared_ptr<const Mask>>::wrap(c_repository_mask,
                     new std::shared_ptr<const Mask>(mm));
         }
     };
@@ -86,7 +86,7 @@ namespace
     mask_key(VALUE self)
     {
         std::shared_ptr<const Mask> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const Mask>, ptr);
+        ptr = Common<std::shared_ptr<const Mask>>::unwrap(self);
         char c = (*ptr)->key();
         const char* c_ptr = &c;
         return rb_str_new2(c_ptr);
@@ -115,7 +115,7 @@ namespace
         fetch(VALUE self)
         {
             std::shared_ptr<const Mask> * ptr;
-            Data_Get_Struct(self, std::shared_ptr<const Mask>, ptr);
+            ptr = Common<std::shared_ptr<const Mask>>::unwrap(self);
             std::shared_ptr<const T_> cast_ptr(std::static_pointer_cast<const T_>(*ptr));
             return rb_str_new2(((*cast_ptr).*m_)().c_str());
         }
@@ -151,7 +151,7 @@ namespace
         fetch(VALUE self)
         {
             std::shared_ptr<const Mask> * ptr;
-            Data_Get_Struct(self, std::shared_ptr<const Mask>, ptr);
+            ptr = Common<std::shared_ptr<const Mask>>::unwrap(self);
             std::shared_ptr<const T_> cast_ptr(std::static_pointer_cast<const T_>(*ptr));
             return rb_str_new2(((*cast_ptr).*m_)().c_str());
         }
@@ -165,7 +165,7 @@ namespace
     overridden_mask_mask(VALUE self)
     {
         std::shared_ptr<const OverriddenMask> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const OverriddenMask>, ptr);
+        ptr = Common<std::shared_ptr<const OverriddenMask>>::unwrap(self);
         return mask_to_value((*ptr)->mask());
     }
 
@@ -177,7 +177,7 @@ namespace
     overridden_mask_override_reason(VALUE self)
     {
         std::shared_ptr<const OverriddenMask> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const OverriddenMask>, ptr);
+        ptr = Common<std::shared_ptr<const OverriddenMask>>::unwrap(self);
         return INT2FIX((*ptr)->override_reason());
     }
 
@@ -285,7 +285,7 @@ paludis::ruby::mask_to_value(std::shared_ptr<const Mask> m)
 VALUE
 paludis::ruby::overridden_mask_to_value(std::shared_ptr<const OverriddenMask> m)
 {
-    return Data_Wrap_Struct(c_overridden_mask, 0, &Common<std::shared_ptr<const OverriddenMask> >::free,
+    return Common<std::shared_ptr<const OverriddenMask>>::wrap(c_overridden_mask,
             new std::shared_ptr<const OverriddenMask>(m));
 }
 

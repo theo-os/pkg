@@ -181,7 +181,7 @@ namespace
             OptionClass *value = new OptionClass(options);
             try
             {
-                return Data_Wrap_Struct(Traits::BoxedType(), 0, &Common<OptionClass>::free, value);
+                return Common<OptionClass>::wrap(Traits::BoxedType(), value);
             }
             catch (const std::exception & e)
             {
@@ -195,7 +195,7 @@ namespace
             if (rb_obj_is_kind_of(value, Traits::BoxedType()))
             {
                 OptionClass *instance;
-                Data_Get_Struct(value, OptionClass, instance);
+                instance = Common<OptionClass>::unwrap(value);
                 return *instance;
             }
             else
@@ -208,7 +208,7 @@ namespace
         static VALUE destination(VALUE self)
         {
             OptionClass *instance;
-            Data_Get_Struct(self, OptionClass, instance);
+            instance = Common<OptionClass>::unwrap(self);
             return repository_to_value(instance->destination());
         }
     };
@@ -255,7 +255,7 @@ namespace
         static VALUE options(VALUE self)
         {
             std::shared_ptr<Action> *instance;
-            Data_Get_Struct(self, std::shared_ptr<Action>, instance);
+            instance = Common<std::shared_ptr<Action>>::unwrap(self);
             return BoxedOptions<typename Traits::OptionsClass>::box(
                 std::static_pointer_cast<ActionClass>(*instance)->options);
         }
@@ -304,7 +304,7 @@ namespace
             else
                 rb_raise(rb_eTypeError, "Can't convert %s into an Action subclass", rb_obj_classname(action_class));
 
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<const SupportsActionTestBase> >::free, ptr));
+            VALUE tdata(Common<std::shared_ptr<const SupportsActionTestBase>>::wrap(self, ptr));
             rb_obj_call_init(tdata, 0, &self);
             return tdata;
         }
@@ -390,7 +390,7 @@ namespace
                         n::want_phase() = &want_all_phases
                     ));
 
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<FetchActionOptions>::free, ptr));
+            VALUE tdata(Common<FetchActionOptions>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -410,7 +410,7 @@ namespace
     {
         auto options = BoxedOptions<InfoActionOptions>::unbox(opts);
         std::shared_ptr<Action> *action = new std::shared_ptr<Action>(std::make_shared<InfoAction>(options));
-        VALUE object = Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Action>>::free, action);
+        VALUE object = Common<std::shared_ptr<Action>>::wrap(self, action);
         rb_obj_call_init(object, 1, &self);
         return object;
     }
@@ -424,7 +424,7 @@ namespace
     {
         auto options = BoxedOptions<ConfigActionOptions>::unbox(opts);
         std::shared_ptr<Action> *action = new std::shared_ptr<Action>(std::make_shared<ConfigAction>(options));
-        VALUE object = Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Action>>::free, action); rb_obj_call_init(object, 1, &self);
+        VALUE object = Common<std::shared_ptr<Action>>::wrap(self, action); rb_obj_call_init(object, 1, &self);
         return object;
     }
 
@@ -477,7 +477,7 @@ namespace
                     n::cross_compile_host() = cross_compile_host,
                     n::make_output_manager() = &make_standard_output_manager,
                     n::tool_prefix() = tool_prefix));
-            VALUE object = Data_Wrap_Struct(self, 0, &Common<InfoActionOptions>::free, options);
+            VALUE object = Common<InfoActionOptions>::wrap(self, options);
             rb_obj_call_init(object, argc, argv);
             return object;
         }
@@ -518,7 +518,7 @@ namespace
             options =
                 new ConfigActionOptions(make_named_values<ConfigActionOptions>(
                     n::make_output_manager() = &make_standard_output_manager));
-            VALUE object = Data_Wrap_Struct(self, 0, &Common<ConfigActionOptions>::free, options);
+            VALUE object = Common<ConfigActionOptions>::wrap(self, options);
             rb_obj_call_init(object, argc, argv);
             return object;
         }
@@ -539,7 +539,7 @@ namespace
         auto options = BoxedOptions<FetchActionOptions>::unbox(opts);
         std::shared_ptr<Action> * a(
                 new std::shared_ptr<Action>(std::make_shared<FetchAction>(options)));
-        VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Action> >::free, a));
+        VALUE tdata(Common<std::shared_ptr<Action>>::wrap(self, a));
         rb_obj_call_init(tdata, 1, &self);
         return tdata;
     }
@@ -601,7 +601,7 @@ namespace
                         n::target_file() = v_target_file
                     ));
 
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<FetchActionFailure>::free, ptr));
+            VALUE tdata(Common<FetchActionFailure>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -664,7 +664,7 @@ namespace
         fetch(VALUE self)
         {
             T_ * p;
-            Data_Get_Struct(self, T_, p);
+            p = Common<T_>::unwrap(self);
             return bool_to_value((p->*f_)());
         }
     };
@@ -676,7 +676,7 @@ namespace
         fetch(VALUE self)
         {
             T_ * p;
-            Data_Get_Struct(self, T_, p);
+            p = Common<T_>::unwrap(self);
             return rb_str_new2((p->*f_)().c_str());
         }
     };
@@ -726,7 +726,7 @@ namespace
                         n::want_phase() = &want_all_phases
                     ));
 
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<InstallActionOptions>::free, ptr));
+            VALUE tdata(Common<InstallActionOptions>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -764,7 +764,7 @@ namespace
                         n::replacing() = std::make_shared<PackageIDSequence>()
                     ));
 
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<PretendActionOptions>::free, ptr));
+            VALUE tdata(Common<PretendActionOptions>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -787,7 +787,7 @@ namespace
         auto options = BoxedOptions<InstallActionOptions>::unbox(opts);
         std::shared_ptr<Action> * a(
                 new std::shared_ptr<Action>(std::make_shared<InstallAction>(options)));
-        VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Action> >::free, a));
+        VALUE tdata(Common<std::shared_ptr<Action>>::wrap(self, a));
         rb_obj_call_init(tdata, 1, &self);
         return tdata;
     }
@@ -804,7 +804,7 @@ namespace
         auto options = BoxedOptions<PretendActionOptions>::unbox(opts);
         std::shared_ptr<Action> * a(
                 new std::shared_ptr<Action>(std::make_shared<PretendAction>(options)));
-        VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Action> >::free, a));
+        VALUE tdata(Common<std::shared_ptr<Action>>::wrap(self, a));
         rb_obj_call_init(tdata, 1, &self);
         return tdata;
     }
@@ -845,7 +845,7 @@ namespace
                         n::want_phase() = &want_all_phases
                     ));
 
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<UninstallActionOptions>::free, ptr));
+            VALUE tdata(Common<UninstallActionOptions>::wrap(self, ptr));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -867,7 +867,7 @@ namespace
     {
         auto options = BoxedOptions<UninstallActionOptions>::unbox(opts);
         std::shared_ptr<Action> * a(new std::shared_ptr<Action>(std::make_shared<UninstallAction>(options)));
-        VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Action> >::free, a));
+        VALUE tdata(Common<std::shared_ptr<Action>>::wrap(self, a));
         rb_obj_call_init(tdata, 1, &self);
         return tdata;
     }
@@ -884,7 +884,7 @@ namespace
     uninstall_action_options_config_protect(VALUE self)
     {
         UninstallActionOptions * p;
-        Data_Get_Struct(self, UninstallActionOptions, p);
+        p = Common<UninstallActionOptions>::unwrap(self);
         return rb_str_new2((*p).config_protect().c_str());
     }
 
@@ -898,7 +898,7 @@ namespace
     pretend_action_failed(VALUE self)
     {
         std::shared_ptr<Action> * p;
-        Data_Get_Struct(self, std::shared_ptr<Action>, p);
+        p = Common<std::shared_ptr<Action>>::unwrap(self);
         return bool_to_value(std::static_pointer_cast<PretendAction>(*p)->failed());
     }
 
@@ -912,7 +912,7 @@ namespace
     pretend_action_set_failed(VALUE self)
     {
         std::shared_ptr<Action> * p;
-        Data_Get_Struct(self, std::shared_ptr<Action>, p);
+        p = Common<std::shared_ptr<Action>>::unwrap(self);
         std::static_pointer_cast<PretendAction>(*p)->set_failed();
         return Qnil;
     }
@@ -1112,7 +1112,7 @@ paludis::ruby::value_to_supports_action_test_base(VALUE v)
     if (rb_obj_is_kind_of(v, c_supports_action_test))
     {
         std::shared_ptr<const SupportsActionTestBase> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<const SupportsActionTestBase>, v_ptr);
+        v_ptr = Common<std::shared_ptr<const SupportsActionTestBase>>::unwrap(v);
         return *v_ptr;
     }
     else
@@ -1128,7 +1128,7 @@ paludis::ruby::value_to_action(VALUE v)
     if (rb_obj_is_kind_of(v, c_action))
     {
         std::shared_ptr<Action> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<Action>, v_ptr);
+        v_ptr = Common<std::shared_ptr<Action>>::unwrap(v);
         return *v_ptr;
     }
     else
@@ -1143,7 +1143,7 @@ paludis::ruby::fetch_action_failure_to_value(const FetchActionFailure & m)
     FetchActionFailure * m_ptr(new FetchActionFailure(m));
     try
     {
-        return Data_Wrap_Struct(c_fetch_action_failure, 0, &Common<FetchActionFailure>::free, m_ptr);
+        return Common<FetchActionFailure>::wrap(c_fetch_action_failure, m_ptr);
     }
     catch (const std::exception & e)
     {

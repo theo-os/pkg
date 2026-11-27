@@ -41,6 +41,9 @@
 #include <paludis/util/stringify.hh>
 #include <paludis/util/hashes.hh>
 
+#include <type_traits>
+#include <typeinfo>
+
 #include <ruby.h>
 #include <ruby/version.h>
 
@@ -154,6 +157,12 @@ namespace paludis
                 Register(void (* func)());
         };
 
+        /**
+         * Helpers for Ruby objects wrapping a T_ allocated with new.
+         *
+         * Each T_ gets its own rb_data_type_t, so unwrap raises TypeError
+         * rather than reinterpreting an object that holds something else.
+         */
         template <typename T_>
         struct Common
         {
@@ -162,12 +171,41 @@ namespace paludis
                 delete static_cast<T_ *>(p);
             }
 
+            static const rb_data_type_t * type()
+            {
+                static const rb_data_type_t result([] {
+                        rb_data_type_t t{ };
+                        t.wrap_struct_name = typeid(T_).name();
+                        t.function.dfree = &free;
+                        t.flags = RUBY_TYPED_FREE_IMMEDIATELY;
+                        return t;
+                        }());
+                return &result;
+            }
+
+            /// Wrap p, which the new object then owns.
+            static VALUE wrap(VALUE klass, T_ * p)
+            {
+                return TypedData_Wrap_Struct(klass, type(), p);
+            }
+
+            static bool holds(VALUE v)
+            {
+                return rb_typeddata_is_kind_of(v, type());
+            }
+
+            static T_ * unwrap(VALUE v)
+            {
+                return static_cast<T_ *>(rb_check_typeddata(v, type()));
+            }
+
             static VALUE compare(VALUE left, VALUE right)
             {
-                T_ * left_ptr;
-                T_ * right_ptr;
-                Data_Get_Struct(left, T_, left_ptr);
-                Data_Get_Struct(right, T_, right_ptr);
+                if (! holds(right))
+                    return Qnil;
+
+                T_ * left_ptr(unwrap(left));
+                T_ * right_ptr(unwrap(right));
                 if (*left_ptr < *right_ptr)
                     return INT2FIX(-1);
                 if (*left_ptr > *right_ptr)
@@ -177,51 +215,38 @@ namespace paludis
 
             static VALUE equal(VALUE left, VALUE right)
             {
-                T_ * left_ptr;
-                T_ * right_ptr;
-                Data_Get_Struct(left, T_, left_ptr);
-                Data_Get_Struct(right, T_, right_ptr);
-                return (*left_ptr == *right_ptr) ? Qtrue : Qfalse;
+                if (! holds(right))
+                    return Qfalse;
+
+                return (*unwrap(left) == *unwrap(right)) ? Qtrue : Qfalse;
             }
 
             static VALUE equal_via_ptr(VALUE left, VALUE right)
             {
-                T_ * left_ptr;
-                T_ * right_ptr;
-                Data_Get_Struct(left, T_, left_ptr);
-                Data_Get_Struct(right, T_, right_ptr);
-                return (**left_ptr == **right_ptr) ? Qtrue : Qfalse;
+                if (! holds(right))
+                    return Qfalse;
+
+                return (**unwrap(left) == **unwrap(right)) ? Qtrue : Qfalse;
             }
 
             static VALUE to_s(VALUE self)
             {
-                T_ * self_ptr;
-                Data_Get_Struct(self, T_, self_ptr);
-                return rb_str_new2(stringify(*self_ptr).c_str());
-
+                return rb_str_new2(stringify(*unwrap(self)).c_str());
             }
 
             static VALUE hash(VALUE self)
             {
-                T_ * self_ptr;
-                Data_Get_Struct(self, T_, self_ptr);
-                return INT2FIX(Hash<T_>()(*self_ptr));
+                return INT2FIX(Hash<T_>()(*unwrap(self)));
             }
 
             static VALUE hash_via_ptr(VALUE self)
             {
-                T_ * self_ptr;
-                Data_Get_Struct(self, T_, self_ptr);
-                return INT2FIX(Hash<typename std::remove_const<typename T_::element_type>::type>()(**self_ptr));
+                return INT2FIX(Hash<typename std::remove_const<typename T_::element_type>::type>()(**unwrap(self)));
             }
-
 
             static VALUE to_s_via_ptr(VALUE self)
             {
-                T_ * self_ptr;
-                Data_Get_Struct(self, T_, self_ptr);
-
-                return rb_str_new2(stringify(**self_ptr).c_str());
+                return rb_str_new2(stringify(**unwrap(self)).c_str());
             }
         };
 

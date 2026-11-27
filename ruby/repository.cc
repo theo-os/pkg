@@ -50,7 +50,7 @@ namespace
         if (rb_obj_is_kind_of(v, c_fake_repository_base))
         {
             std::shared_ptr<Repository> * v_ptr;
-            Data_Get_Struct(v, std::shared_ptr<Repository>, v_ptr);
+            v_ptr = Common<std::shared_ptr<Repository>>::unwrap(v);
             return std::static_pointer_cast<FakeRepositoryBase>(*v_ptr);
         }
         else
@@ -71,7 +71,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             return rb_str_new2(stringify((*self_ptr)->name()).c_str());
         }
         catch (const std::exception & e)
@@ -92,7 +92,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             return (*self_ptr)->has_category_named(CategoryNamePart(StringValuePtr(cat)), { }) ? Qtrue : Qfalse;
         }
         catch (const std::exception & e)
@@ -117,7 +117,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             return (*self_ptr)->has_package_named(value_to_qualified_package_name(name), { }) ? Qtrue : Qfalse;
         }
         catch (const std::exception & e)
@@ -139,7 +139,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             if (rb_block_given_p())
             {
                 std::shared_ptr<const CategoryNamePartSet> c((*self_ptr)->category_names({ }));
@@ -173,7 +173,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             PackageNamePart package(StringValuePtr(pkg));
 
             if (rb_block_given_p())
@@ -209,7 +209,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             CategoryNamePart category(StringValuePtr(cat));
 
             if (rb_block_given_p())
@@ -246,7 +246,7 @@ namespace
         try
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             QualifiedPackageName q = value_to_qualified_package_name(qpn);
 
             if (rb_block_given_p())
@@ -282,7 +282,7 @@ namespace
         static VALUE fetch(VALUE self)
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             return ((**self_ptr).*f_)() ? self : Qnil;
         }
     };
@@ -298,7 +298,7 @@ namespace
     {
         std::shared_ptr<Repository> * self_ptr;
         std::shared_ptr<const SupportsActionTestBase> test_ptr(value_to_supports_action_test_base(test));
-        Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+        self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
         return (*self_ptr)->some_ids_might_support_action(*test_ptr) ? Qtrue : Qfalse;
     }
 
@@ -426,7 +426,7 @@ namespace
                         make_named_values<FakeRepositoryParams>(
                             n::environment() = value_to_environment(argv[0]).get(),
                             n::name() = RepositoryName(StringValuePtr(argv[1])))));
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Repository> >::free, r));
+            VALUE tdata(Common<std::shared_ptr<Repository>>::wrap(self, r));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -457,7 +457,7 @@ namespace
                             n::suitable_destination() = true,
                             n::supports_uninstall() = true
                         )));
-            VALUE tdata(Data_Wrap_Struct(self, 0, &Common<std::shared_ptr<Repository> >::free, r));
+            VALUE tdata(Common<std::shared_ptr<Repository>>::wrap(self, r));
             rb_obj_call_init(tdata, argc, argv);
             return tdata;
         }
@@ -477,7 +477,7 @@ namespace
     repository_subscript(VALUE self, VALUE raw_name)
     {
         std::shared_ptr<Repository> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+        self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
         Repository::MetadataConstIterator it((*self_ptr)->find_metadata(StringValuePtr(raw_name)));
         if ((*self_ptr)->end_metadata() == it)
             return Qnil;
@@ -494,7 +494,7 @@ namespace
     repository_each_metadata(VALUE self)
     {
         std::shared_ptr<Repository> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+        self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
         for (const auto & key : (*self_ptr)->metadata())
         {
             VALUE val(metadata_key_to_value(key));
@@ -511,7 +511,7 @@ namespace
         fetch(VALUE self)
         {
             std::shared_ptr<Repository> * self_ptr;
-            Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+            self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
             return (((**self_ptr).*m_)()) ? metadata_key_to_value(((**self_ptr).*m_)()) : Qnil;
         }
     };
@@ -526,7 +526,7 @@ namespace
     repository_get_environment_variable(VALUE self, VALUE pid, VALUE ev)
     {
         std::shared_ptr<Repository> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
+        self_ptr = Common<std::shared_ptr<Repository>>::unwrap(self);
         if ((**self_ptr).environment_variable_interface())
             return rb_str_new2((**self_ptr).environment_variable_interface()->get_environment_variable(
                         value_to_package_id(pid),
@@ -609,7 +609,7 @@ VALUE repo_to_value(T_ m, VALUE * klass)
     try
     {
         m_ptr = new T_(m);
-        return Data_Wrap_Struct(*klass, 0, &Common<T_>::free, m_ptr);
+        return Common<T_>::wrap(*klass, m_ptr);
     }
     catch (const std::exception & e)
     {
@@ -633,7 +633,7 @@ paludis::ruby::value_to_repository(VALUE v)
     if (rb_obj_is_kind_of(v, c_repository))
     {
         std::shared_ptr<Repository> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<Repository>, v_ptr);
+        v_ptr = Common<std::shared_ptr<Repository>>::unwrap(v);
         return *v_ptr;
     }
     else
