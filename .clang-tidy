@@ -294,8 +294,6 @@ CheckOptions:
     value:           '25'
   - key:             bugprone-suspicious-enum-usage.StrictMode
     value:           'false'
-  - key:             bugprone-dynamic-static-initializers.HeaderFileExtensions
-    value:           ';h;hh;hpp;hxx'
   - key:             bugprone-suspicious-missing-comma.MaxConcatenatedTokens
     value:           '5'
   - key:             readability-suspicious-call-argument.LevenshteinSimilarAbove
@@ -332,7 +330,7 @@ CheckOptions:
     value:           '25'
   - key:             modernize-use-override.IgnoreDestructors
     value:           'false'
-  - key:             bugprone-signed-char-misuse.CharTypdefsToIgnore
+  - key:             bugprone-signed-char-misuse.CharTypedefsToIgnore
     value:           ''
   - key:             portability-simd-intrinsics.Suggest
     value:           'false'
@@ -426,7 +424,7 @@ CheckOptions:
     value:           'true'
   - key:             readability-suspicious-call-argument.Abbreviation
     value:           'true'
-  - key:             misc-throw-by-value-catch-by-reference.WarnOnLargeObjects
+  - key:             misc-throw-by-value-catch-by-reference.WarnOnLargeObject
     value:           'false'
   - key:             bugprone-dangling-handle.HandleClasses
     value:           'std::basic_string_view;std::experimental::basic_string_view'
