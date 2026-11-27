@@ -268,7 +268,7 @@ EbuildID::need_non_xml_keys_added() const
             {
                 write_cache_file.unlink();
             }
-            catch (const FSError &)
+            catch (const FSError &) // NOLINT(bugprone-empty-catch)
             {
                 // the attempt to write a fresh file will produce a
                 // warning, no need to be too noisy

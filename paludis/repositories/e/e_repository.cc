@@ -513,8 +513,9 @@ namespace
         {
             illegal = true;
         }
-        catch (...)
+        catch (...) // NOLINT(bugprone-empty-catch)
         {
+            // unreadable, fall back to a name based on the directory
         }
 
         std::string modified_location(tree_root.basename());

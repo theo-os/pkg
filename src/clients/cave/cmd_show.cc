@@ -1372,8 +1372,9 @@ ShowCommand::run(
                         continue;
                     }
                 }
-                catch (const RepositoryNameError &)
+                catch (const RepositoryNameError &) // NOLINT(bugprone-empty-catch)
                 {
+                    // not a repository either, reported below
                 }
             }
 

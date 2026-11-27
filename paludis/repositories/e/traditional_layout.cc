@@ -239,8 +239,9 @@ TraditionalLayout::need_category_names() const
             {
                 _imp->category_names.insert(std::make_pair(CategoryNamePart(n), false));
             }
-            catch (const NameError &)
+            catch (const NameError &) // NOLINT(bugprone-empty-catch)
             {
+                // not a category, skip it
             }
         }
     }

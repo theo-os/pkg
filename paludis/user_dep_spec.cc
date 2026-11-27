@@ -121,8 +121,9 @@ namespace
                 if (options[updso_no_disambiguation] || env->set(sn))
                     throw GotASetNotAPackageDepSpec(s);
             }
-            catch (const SetNameError &)
+            catch (const SetNameError &) // NOLINT(bugprone-empty-catch)
             {
+                // not a set name, so not a set
             }
     }
 

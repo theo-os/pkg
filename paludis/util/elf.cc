@@ -131,8 +131,9 @@ namespace
                 {
                     _stream.exceptions(_old);
                 }
-                catch (const std::ios_base::failure &)
+                catch (const std::ios_base::failure &) // NOLINT(bugprone-empty-catch)
                 {
+                    // destructors mustn't throw
                 }
             }
     };

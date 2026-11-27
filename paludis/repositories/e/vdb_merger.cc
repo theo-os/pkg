@@ -270,8 +270,9 @@ VDBMerger::make_config_protect_name(const FSPath & src, const FSPath & dst)
                 if (our_md5.hexsum() == other_md5.hexsum())
                     break;
             }
-            catch (const SafeIFStreamError &)
+            catch (const SafeIFStreamError &) // NOLINT(bugprone-empty-catch)
             {
+                // can't compare it, so try the next name
             }
         }
 

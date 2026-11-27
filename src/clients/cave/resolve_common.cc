@@ -993,8 +993,9 @@ paludis::cave::resolve_common(
             {
                 interest_in_spec_helper.add_take_spec(parse_spec_with_nice_error(spec, env.get(), {updso_allow_wildcards}, filter::All()));
             }
-            catch (const Exception &)
+            catch (const Exception &) // NOLINT(bugprone-empty-catch)
             {
+                // just a group name
             }
         }
         else
@@ -1020,8 +1021,9 @@ paludis::cave::resolve_common(
             {
                 interest_in_spec_helper.add_ignore_spec(parse_spec_with_nice_error(spec, env.get(), {updso_allow_wildcards}, filter::All()));
             }
-            catch (const Exception &)
+            catch (const Exception &) // NOLINT(bugprone-empty-catch)
             {
+                // just a group name
             }
         }
         else
