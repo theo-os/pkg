@@ -186,7 +186,7 @@ namespace
             }
         }
 
-        VersionOperatorValue our_op(static_cast<VersionOperatorValue>(-1));
+        VersionOperatorValue our_op(last_vo);
         std::string ver(r.version());
         if (r.op() == "le")
             our_op = vo_less_equal;
@@ -207,7 +207,7 @@ namespace
         if (r.op() == "ge")
             our_op = vo_greater_equal;
 
-        if (static_cast<VersionOperatorValue>(-1) != our_op)
+        if (last_vo != our_op)
             return (VersionOperator(our_op).as_version_spec_comparator()(id->version(), VersionSpec(ver, ver_options)));
 
         if (0 == r.op().compare(0, 1, "r"))

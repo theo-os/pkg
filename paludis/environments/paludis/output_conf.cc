@@ -170,7 +170,7 @@ namespace
             if (rule.action_requirement() != "*" && rule.action_requirement() != "sync")
                 return false;
 
-            if (static_cast<OutputExclusivity>(-1) != rule.output_exclusivity_requirement() &&
+            if (last_oe != rule.output_exclusivity_requirement() &&
                     rule.output_exclusivity_requirement() != i.output_exclusivity())
                 return false;
 
@@ -194,7 +194,7 @@ namespace
             if (rule.action_requirement() != "*" && rule.action_requirement() != i.action_name())
                 return false;
 
-            if (static_cast<OutputExclusivity>(-1) != rule.output_exclusivity_requirement() &&
+            if (last_oe != rule.output_exclusivity_requirement() &&
                     rule.output_exclusivity_requirement() != i.output_exclusivity())
                 return false;
 
@@ -394,7 +394,7 @@ OutputConf::add(const FSPath & filename, const FSPath & root)
                     n::manager() = "unset",
                     n::matches_requirement() = nullptr,
                     n::name_requirement() = "*",
-                    n::output_exclusivity_requirement() = static_cast<OutputExclusivity>(-1),
+                    n::output_exclusivity_requirement() = last_oe,
                     n::type_requirement() = "*"
                     ));
         for (const auto & kv : *local_rule.second)
