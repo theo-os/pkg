@@ -248,13 +248,17 @@ namespace paludis
             }
 
             /**
-             * Return the value of the highest bit that might be enabled.
+             * Call f with each enabled value, lowest first.
              *
-             * \since 0.40.1
+             * Only enabled bits are converted back to E_, as they were set
+             * from E_ values; any other bit may be out of E_'s range.
              */
-            E_ highest_bit() const
+            template <typename F_>
+            void for_each_enabled(const F_ & f) const
             {
-                return static_cast<E_>(_store.highest_bit());
+                for (unsigned b(0), b_end(_store.highest_bit()) ; b != b_end ; ++b)
+                    if (_store.test(b))
+                        f(static_cast<E_>(b));
             }
     };
 }

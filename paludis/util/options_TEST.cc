@@ -19,6 +19,8 @@
 
 #include <paludis/util/options.hh>
 
+#include <vector>
+
 #include <gtest/gtest.h>
 
 using namespace paludis;
@@ -76,7 +78,16 @@ TEST(Options, Works)
     EXPECT_TRUE(options.any());
     options -= mo_seven;
     EXPECT_TRUE(! options.any());
-    EXPECT_TRUE(options.highest_bit() >= static_cast<int>(last_mo));
+}
+
+TEST(Options, ForEachEnabled)
+{
+    std::vector<MyOption> seen;
+    MyOptions({ }).for_each_enabled([&] (const MyOption o) { seen.push_back(o); });
+    EXPECT_TRUE(seen.empty());
+
+    MyOptions({ mo_ten, mo_one, mo_six }).for_each_enabled([&] (const MyOption o) { seen.push_back(o); });
+    EXPECT_EQ((std::vector<MyOption>{ mo_one, mo_six, mo_ten }), seen);
 }
 
 TEST(Options, Initialiser)

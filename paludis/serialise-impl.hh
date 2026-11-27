@@ -85,15 +85,12 @@ namespace paludis
         static void write(Serialiser & s, const Options<T_> & t)
         {
             std::stringstream ss;
-            for (T_ i(static_cast<T_>(0)), i_end(t.highest_bit()) ;
-                    i != i_end ; i = static_cast<T_>(static_cast<int>(i) + 1))
+            t.for_each_enabled([&] (const T_ i)
             {
-                if (! t[i])
-                    continue;
                 if (! ss.str().empty())
                     ss << ",";
                 ss << i;
-            }
+            });
 
             s.raw_stream() << "\"";
             s.escape_write(ss.str());
