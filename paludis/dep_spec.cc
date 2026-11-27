@@ -138,16 +138,6 @@ ConditionalDepSpec::ConditionalDepSpec(const std::shared_ptr<const ConditionalDe
 {
 }
 
-namespace
-{
-    template <void (ConditionalDepSpec::* f_) () const>
-    const ConditionalDepSpec & horrible_hack_to_force_key_copy(const ConditionalDepSpec & spec)
-    {
-        (spec.*f_)();
-        return spec;
-    }
-}
-
 ConditionalDepSpec::ConditionalDepSpec(const ConditionalDepSpec & other) :
     Cloneable<DepSpec>(),
     DepSpec(),
