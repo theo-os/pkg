@@ -400,6 +400,23 @@ VDBRepository::perform_uninstall(
 
     std::shared_ptr<FSPath> load_env(std::make_shared<FSPath>(pkg_dir / "environment.bz2"));
 
+    /* load CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb before running any phase, so
+     * that failing to read them can't leave the package half uninstalled */
+    std::string vdb_config_protect;
+    std::string vdb_config_protect_mask;
+
+    if ((pkg_dir / "CONFIG_PROTECT").stat().exists())
+    {
+        SafeIFStream c(pkg_dir / "CONFIG_PROTECT");
+        vdb_config_protect = std::string((std::istreambuf_iterator<char>(c)), std::istreambuf_iterator<char>());
+    }
+
+    if ((pkg_dir / "CONFIG_PROTECT_MASK").stat().exists())
+    {
+        SafeIFStream c_m(pkg_dir / "CONFIG_PROTECT_MASK");
+        vdb_config_protect_mask = std::string((std::istreambuf_iterator<char>(c_m)), std::istreambuf_iterator<char>());
+    }
+
     EAPIPhases phases(id->eapi()->supported()->ebuild_phases()->ebuild_uninstall());
     for (const auto & phase : phases)
     {
@@ -436,29 +453,9 @@ VDBRepository::perform_uninstall(
 
         if (phase.option("unmerge"))
         {
-            /* load CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb, supplement with env */
-            std::string config_protect;
-            std::string config_protect_mask;
-
-            try
-            {
-                SafeIFStream c(pkg_dir / "CONFIG_PROTECT");
-                config_protect = std::string((std::istreambuf_iterator<char>(c)), std::istreambuf_iterator<char>()) +
-                    " " + getenv_with_default("CONFIG_PROTECT", "");
-            }
-            catch (const SafeIFStreamError &)
-            {
-            }
-
-            try
-            {
-                SafeIFStream c_m(pkg_dir / "CONFIG_PROTECT_MASK");
-                config_protect_mask = std::string((std::istreambuf_iterator<char>(c_m)), std::istreambuf_iterator<char>()) +
-                    " " + getenv_with_default("CONFIG_PROTECT_MASK", "");
-            }
-            catch (const SafeIFStreamError &)
-            {
-            }
+            /* supplement CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb with env */
+            std::string config_protect(vdb_config_protect + " " + getenv_with_default("CONFIG_PROTECT", ""));
+            std::string config_protect_mask(vdb_config_protect_mask + " " + getenv_with_default("CONFIG_PROTECT_MASK", ""));
 
             std::string final_config_protect(config_protect + " " + a.options.config_protect());
 
@@ -652,22 +649,16 @@ VDBRepository::merge(const MergeParams & m)
         write_vdb_entry_command();
 
         /* load CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb */
-        try
+        if ((tmp_vdb_dir / "CONFIG_PROTECT").stat().exists())
         {
             SafeIFStream c(tmp_vdb_dir / "CONFIG_PROTECT");
             config_protect = std::string((std::istreambuf_iterator<char>(c)), std::istreambuf_iterator<char>());
         }
-        catch (const SafeIFStreamError &)
-        {
-        }
 
-        try
+        if ((tmp_vdb_dir / "CONFIG_PROTECT_MASK").stat().exists())
         {
             SafeIFStream c_m(tmp_vdb_dir / "CONFIG_PROTECT_MASK");
             config_protect_mask = std::string((std::istreambuf_iterator<char>(c_m)), std::istreambuf_iterator<char>());
-        }
-        catch (const SafeIFStreamError &)
-        {
         }
     }
     else

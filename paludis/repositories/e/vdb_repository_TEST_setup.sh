@@ -176,3 +176,29 @@ src_install() {
 }
 END
 
+mkdir -p configprotectvdb configprotect/{eclass,profiles/profile,cat/pkg} || exit 1
+
+cat <<END > configprotect/profiles/profile/make.defaults
+ARCH=test
+USERLAND="GNU"
+KERNEL="linux"
+CHOST="i286-badger-linux-gnu"
+END
+echo configprotect >configprotect/profiles/repo_name
+echo cat >configprotect/profiles/categories
+
+cat <<'END' >configprotect/cat/pkg/pkg-0.ebuild
+SLOT="0"
+KEYWORDS="test"
+S="${WORKDIR}"
+
+src_unpack() {
+    touch protected.conf
+}
+
+src_install() {
+    insinto /etc
+    doins protected.conf
+}
+END
+

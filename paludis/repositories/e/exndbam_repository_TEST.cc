@@ -30,6 +30,8 @@
 #include <paludis/util/fs_iterator.hh>
 #include <paludis/util/fs_path.hh>
 #include <paludis/util/fs_stat.hh>
+#include <paludis/util/safe_ifstream.hh>
+#include <paludis/util/safe_ofstream.hh>
 
 #include <paludis/standard_output_manager.hh>
 #include <paludis/action.hh>
@@ -42,6 +44,8 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdlib>
+#include <iterator>
 
 using namespace paludis;
 
@@ -101,7 +105,7 @@ namespace
     }
 
     void
-    uninstall(const Environment & env, const std::string & package)
+    uninstall(const std::shared_ptr<const PackageID> & id)
     {
         UninstallAction action(make_named_values<UninstallActionOptions>(
                     n::config_protect() = "",
@@ -113,11 +117,15 @@ namespace
                     n::want_phase() = &want_all_phases
                     ));
 
+        id->perform_action(action);
+    }
+
+    void
+    uninstall(const Environment & env, const std::string & package)
+    {
         auto spec(parse_user_package_dep_spec(package, &env, { }));
         auto matches(generator::Matches(spec, nullptr, { }));
-        auto id(*env[selection::RequireExactlyOne(matches)]->begin());
-
-        id->perform_action(action);
+        uninstall(*env[selection::RequireExactlyOne(matches)]->begin());
     }
 
     std::shared_ptr<Repository>
@@ -387,5 +395,121 @@ TEST(ExndbamRepository, SelectivePartsCoreAndSelectedParts)
                 }));
 
     uninstall(env, "=category/partitioned-1::installed");
+}
+
+namespace
+{
+    struct ExndbamRepositoryConfigProtect :
+        testing::Test
+    {
+        const FSPath conf = exndbam_repository_TEST_root / "etc" / "protected.conf";
+        const QualifiedPackageName protected_name = QualifiedPackageName("category/protected");
+
+        TestEnvironment env{exndbam_repository_TEST_root};
+        std::shared_ptr<Repository> installed;
+        FSPath vdb_config_protect = FSPath("/");
+        FSPath vdb_config_protect_mask = FSPath("/");
+
+        void SetUp() override
+        {
+            ::unsetenv("CONFIG_PROTECT");
+            ::unsetenv("CONFIG_PROTECT_MASK");
+
+            auto source(make_exheres_0_repository(env, exndbam_repository_TEST_dir,
+                                                  "configprotect"));
+            installed = make_exndbam_repository(env, exndbam_repository_TEST_dir,
+                                                "configprotectinstalled");
+            env.add_repository(0, installed);
+            env.add_repository(1, source);
+
+            install(env, installed, "=category/protected-0::configprotect", "");
+            installed->invalidate();
+
+            auto ids(installed->package_ids(protected_name, { }));
+            ASSERT_EQ(1, std::distance(ids->begin(), ids->end()));
+            vdb_config_protect = (*ids->begin())->fs_location_key()->parse_value() / "CONFIG_PROTECT";
+            vdb_config_protect_mask = vdb_config_protect.dirname() / "CONFIG_PROTECT_MASK";
+            ASSERT_TRUE(conf.stat().is_regular_file());
+        }
+
+        void TearDown() override
+        {
+            ::unsetenv("CONFIG_PROTECT");
+            ::unsetenv("CONFIG_PROTECT_MASK");
+            conf.unlink();
+        }
+
+        bool is_installed()
+        {
+            installed->invalidate();
+            return ! installed->package_ids(protected_name, { })->empty();
+        }
+    };
+}
+
+TEST_F(ExndbamRepositoryConfigProtect, UsesInstalledConfigProtect)
+{
+    {
+        SafeOFStream s(vdb_config_protect, -1, true);
+        s << "/etc" << std::endl;
+    }
+
+    uninstall(env, "=category/protected-0::installed");
+
+    EXPECT_FALSE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
+}
+
+TEST_F(ExndbamRepositoryConfigProtect, UnreadableConfigProtectFails)
+{
+    /* loading the ID's keys reads CONFIG_PROTECT too, so load them first to
+     * make the unmerge's own read the one that fails */
+    auto id(*env[selection::RequireExactlyOne(generator::Matches(
+                    parse_user_package_dep_spec("=category/protected-0::installed",
+                        &env, { }), nullptr, { }))]->begin());
+    ASSERT_TRUE(id->begin_metadata() != id->end_metadata());
+
+    vdb_config_protect.unlink();
+    vdb_config_protect.symlink("does-not-exist");
+
+    EXPECT_THROW(uninstall(id), SafeIFStreamError);
+
+    EXPECT_TRUE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
+
+    vdb_config_protect.unlink();
+    uninstall(id);
+}
+
+TEST_F(ExndbamRepositoryConfigProtect, UnreadableConfigProtectMaskFails)
+{
+    /* loading the ID's keys reads CONFIG_PROTECT_MASK too, so load them first to
+     * make the unmerge's own read the one that fails */
+    auto id(*env[selection::RequireExactlyOne(generator::Matches(
+                    parse_user_package_dep_spec("=category/protected-0::installed",
+                        &env, { }), nullptr, { }))]->begin());
+    ASSERT_TRUE(id->begin_metadata() != id->end_metadata());
+
+    vdb_config_protect_mask.unlink();
+    vdb_config_protect_mask.symlink("does-not-exist");
+
+    EXPECT_THROW(uninstall(id), SafeIFStreamError);
+
+    EXPECT_TRUE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
+
+    vdb_config_protect_mask.unlink();
+    uninstall(id);
+}
+
+TEST_F(ExndbamRepositoryConfigProtect, MissingConfigProtectUsesEnvironment)
+{
+    vdb_config_protect.unlink();
+    ::setenv("CONFIG_PROTECT", "/etc", 1);
+
+    uninstall(env, "=category/protected-0::installed");
+
+    EXPECT_FALSE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
 }
 

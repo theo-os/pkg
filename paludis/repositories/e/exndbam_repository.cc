@@ -457,26 +457,20 @@ ExndbamRepository::merge(const MergeParams & m)
 
         write_vdb_entry_command();
 
-        _imp->ndbam.add_entry(m.package_id()->name(), target_ver_dir);
-
         /* load CONFIG_PROTECT, CONFIG_PROTECT_MASK back */
-        try
+        if ((target_ver_dir / "CONFIG_PROTECT").stat().exists())
         {
             SafeIFStream c(target_ver_dir / "CONFIG_PROTECT");
             config_protect = std::string((std::istreambuf_iterator<char>(c)), std::istreambuf_iterator<char>());
         }
-        catch (const SafeIFStreamError &)
-        {
-        }
 
-        try
+        if ((target_ver_dir / "CONFIG_PROTECT_MASK").stat().exists())
         {
             SafeIFStream c_m(target_ver_dir / "CONFIG_PROTECT_MASK");
             config_protect_mask = std::string((std::istreambuf_iterator<char>(c_m)), std::istreambuf_iterator<char>());
         }
-        catch (const SafeIFStreamError &)
-        {
-        }
+
+        _imp->ndbam.add_entry(m.package_id()->name(), target_ver_dir);
     }
     else
     {
@@ -611,6 +605,23 @@ ExndbamRepository::perform_uninstall(
     auto eclassdirs(std::make_shared<FSPathSequence>());
     eclassdirs->push_back(ver_dir);
 
+    /* load CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb before running any phase, so
+     * that failing to read them can't leave the package half uninstalled */
+    std::string vdb_config_protect;
+    std::string vdb_config_protect_mask;
+
+    if ((ver_dir / "CONFIG_PROTECT").stat().exists())
+    {
+        SafeIFStream c(ver_dir / "CONFIG_PROTECT");
+        vdb_config_protect = std::string((std::istreambuf_iterator<char>(c)), std::istreambuf_iterator<char>());
+    }
+
+    if ((ver_dir / "CONFIG_PROTECT_MASK").stat().exists())
+    {
+        SafeIFStream c_m(ver_dir / "CONFIG_PROTECT_MASK");
+        vdb_config_protect_mask = std::string((std::istreambuf_iterator<char>(c_m)), std::istreambuf_iterator<char>());
+    }
+
     EAPIPhases phases(id->eapi()->supported()->ebuild_phases()->ebuild_uninstall());
     for (const auto & phase : phases)
     {
@@ -647,29 +658,9 @@ ExndbamRepository::perform_uninstall(
 
         if (phase.option("unmerge"))
         {
-            /* load CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb, supplement with env */
-            std::string config_protect;
-            std::string config_protect_mask;
-
-            try
-            {
-                SafeIFStream c(ver_dir / "CONFIG_PROTECT");
-                config_protect = std::string((std::istreambuf_iterator<char>(c)), std::istreambuf_iterator<char>()) +
-                        " " + getenv_with_default("CONFIG_PROTECT", "");
-            }
-            catch (const SafeIFStreamError &)
-            {
-            }
-
-            try
-            {
-                SafeIFStream c_m(ver_dir / "CONFIG_PROTECT_MASK");
-                config_protect_mask = std::string((std::istreambuf_iterator<char>(c_m)), std::istreambuf_iterator<char>()) +
-                    " " + getenv_with_default("CONFIG_PROTECT_MASK", "");
-            }
-            catch (const SafeIFStreamError &)
-            {
-            }
+            /* supplement CONFIG_PROTECT, CONFIG_PROTECT_MASK from vdb with env */
+            std::string config_protect(vdb_config_protect + " " + getenv_with_default("CONFIG_PROTECT", ""));
+            std::string config_protect_mask(vdb_config_protect_mask + " " + getenv_with_default("CONFIG_PROTECT_MASK", ""));
 
             std::string final_config_protect(config_protect + " " + a.options.config_protect());
 

@@ -105,3 +105,27 @@ src_install() {
 }
 EOF
 
+mkdir -p configprotectinstalled || exit 1
+mkdir -p configprotect/{metadata,profiles/profile,packages/category/protected} || exit 1
+
+echo '*/* PLATFORM: (test)' > configprotect/profiles/profile/options.conf
+cat <<- EOF > configprotect/profiles/profile/make.defaults
+CHOST="i686-pc-linux-gnu"
+EOF
+echo configprotect > configprotect/profiles/repo_name
+echo category > configprotect/metadata/categories.conf
+
+cat <<- EOF > configprotect/packages/category/protected/protected-0.exheres-0
+PLATFORMS="test"
+SLOT="0"
+
+src_unpack() {
+    edo mkdir -p "\${WORK}"
+}
+
+src_install() {
+    edo mkdir -p "\${IMAGE}"/etc
+    edo touch "\${IMAGE}"/etc/protected.conf
+}
+EOF
+

@@ -27,6 +27,7 @@
 #include <paludis/util/options.hh>
 #include <paludis/util/make_named_values.hh>
 #include <paludis/util/safe_ifstream.hh>
+#include <paludis/util/safe_ofstream.hh>
 #include <paludis/util/fs_iterator.hh>
 #include <paludis/util/fs_stat.hh>
 #include <paludis/util/join.hh>
@@ -46,6 +47,7 @@
 
 #include <paludis/util/indirect_iterator-impl.hh>
 
+#include <cstdlib>
 #include <functional>
 #include <algorithm>
 #include <iterator>
@@ -501,5 +503,164 @@ TEST(VDBRepository, RemoveStaleFiles)
 
     EXPECT_FALSE((FSPath("vdb_repository_TEST_dir/root") / "stale-first").stat().exists());
     EXPECT_TRUE((FSPath("vdb_repository_TEST_dir/root") / "stale-both").stat().exists());
+}
+
+namespace
+{
+    struct VDBRepositoryConfigProtect :
+        testing::Test
+    {
+        const FSPath test_dir = FSPath::cwd() / "vdb_repository_TEST_dir";
+        const FSPath root = FSPath(stringify(test_dir / "root")).realpath();
+        const FSPath conf = root / "etc" / "protected.conf";
+        const QualifiedPackageName protected_name = QualifiedPackageName("cat/pkg");
+
+        TestEnvironment env{root};
+        std::shared_ptr<Repository> vdb_repo;
+        FSPath vdb_config_protect = FSPath("/");
+        FSPath vdb_config_protect_mask = FSPath("/");
+
+        void SetUp() override
+        {
+            ::unsetenv("CONFIG_PROTECT");
+            ::unsetenv("CONFIG_PROTECT_MASK");
+
+            auto keys(std::make_shared<Map<std::string, std::string>>());
+            keys->insert("format", "e");
+            keys->insert("names_cache", "/var/empty");
+            keys->insert("location", stringify(test_dir / "configprotect"));
+            keys->insert("profiles", stringify(test_dir / "configprotect/profiles/profile"));
+            keys->insert("layout", "traditional");
+            keys->insert("eapi_when_unknown", "0");
+            keys->insert("eapi_when_unspecified", "0");
+            keys->insert("profile_eapi", "0");
+            keys->insert("distdir", stringify(test_dir / "distdir"));
+            keys->insert("builddir", stringify(test_dir / "build"));
+            keys->insert("root", stringify(root));
+            env.add_repository(1, ERepository::repository_factory_create(&env,
+                        std::bind(from_keys, keys, std::placeholders::_1)));
+
+            keys = std::make_shared<Map<std::string, std::string>>();
+            keys->insert("format", "vdb");
+            keys->insert("names_cache", "/var/empty");
+            keys->insert("location", stringify(test_dir / "configprotectvdb"));
+            keys->insert("builddir", stringify(test_dir / "build"));
+            keys->insert("root", stringify(root));
+            vdb_repo = VDBRepository::repository_factory_create(&env,
+                        std::bind(from_keys, keys, std::placeholders::_1));
+            env.add_repository(0, vdb_repo);
+
+            install(env, vdb_repo, "=cat/pkg-0::configprotect", "");
+            vdb_repo->invalidate();
+
+            auto ids(vdb_repo->package_ids(protected_name, { }));
+            ASSERT_EQ(1, std::distance(ids->begin(), ids->end()));
+            vdb_config_protect = (*ids->begin())->fs_location_key()->parse_value() / "CONFIG_PROTECT";
+            vdb_config_protect_mask = vdb_config_protect.dirname() / "CONFIG_PROTECT_MASK";
+            ASSERT_TRUE(conf.stat().is_regular_file());
+        }
+
+        void TearDown() override
+        {
+            ::unsetenv("CONFIG_PROTECT");
+            ::unsetenv("CONFIG_PROTECT_MASK");
+            conf.unlink();
+        }
+
+        std::shared_ptr<const PackageID> installed_id()
+        {
+            return *env[selection::RequireExactlyOne(generator::Matches(
+                        PackageDepSpec(parse_user_package_dep_spec("=cat/pkg-0::installed",
+                                &env, { })), nullptr, { }))]->begin();
+        }
+
+        void uninstall(const std::shared_ptr<const PackageID> & id)
+        {
+            UninstallAction action(make_named_values<UninstallActionOptions>(
+                        n::config_protect() = "",
+                        n::if_for_install_id() = nullptr,
+                        n::ignore_for_unmerge() = [](const FSPath &) { return false; },
+                        n::is_overwrite() = false,
+                        n::make_output_manager() = &make_standard_output_manager,
+                        n::override_contents() = nullptr,
+                        n::want_phase() = &want_all_phases
+                        ));
+
+            id->perform_action(action);
+        }
+
+        void uninstall()
+        {
+            uninstall(installed_id());
+        }
+
+        bool is_installed()
+        {
+            vdb_repo->invalidate();
+            return ! vdb_repo->package_ids(protected_name, { })->empty();
+        }
+    };
+}
+
+TEST_F(VDBRepositoryConfigProtect, UsesInstalledConfigProtect)
+{
+    {
+        SafeOFStream s(vdb_config_protect, -1, true);
+        s << "/etc" << std::endl;
+    }
+
+    uninstall();
+
+    EXPECT_FALSE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
+}
+
+TEST_F(VDBRepositoryConfigProtect, UnreadableConfigProtectFails)
+{
+    /* loading the ID's keys reads CONFIG_PROTECT too, so load them first to
+     * make the unmerge's own read the one that fails */
+    auto id(installed_id());
+    ASSERT_TRUE(id->begin_metadata() != id->end_metadata());
+
+    vdb_config_protect.unlink();
+    vdb_config_protect.symlink("does-not-exist");
+
+    EXPECT_THROW(uninstall(id), SafeIFStreamError);
+
+    EXPECT_TRUE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
+
+    vdb_config_protect.unlink();
+    uninstall(id);
+}
+
+TEST_F(VDBRepositoryConfigProtect, UnreadableConfigProtectMaskFails)
+{
+    /* loading the ID's keys reads CONFIG_PROTECT_MASK too, so load them first to
+     * make the unmerge's own read the one that fails */
+    auto id(installed_id());
+    ASSERT_TRUE(id->begin_metadata() != id->end_metadata());
+
+    vdb_config_protect_mask.unlink();
+    vdb_config_protect_mask.symlink("does-not-exist");
+
+    EXPECT_THROW(uninstall(id), SafeIFStreamError);
+
+    EXPECT_TRUE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
+
+    vdb_config_protect_mask.unlink();
+    uninstall(id);
+}
+
+TEST_F(VDBRepositoryConfigProtect, MissingConfigProtectUsesEnvironment)
+{
+    vdb_config_protect.unlink();
+    ::setenv("CONFIG_PROTECT", "/etc", 1);
+
+    uninstall();
+
+    EXPECT_FALSE(is_installed());
+    EXPECT_TRUE(conf.stat().is_regular_file());
 }
 
