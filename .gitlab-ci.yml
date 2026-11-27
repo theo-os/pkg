@@ -66,7 +66,7 @@ Exherbo GCC:
     DISTRIBUTION: "exherbo"
     COMPILER: "gcc"
     VERSION: "latest"
-    PYTHON_VERSION: "3.11"
+    PYTHON_VERSION: "3.14"
   <<: *build-template
 
 Exherbo GCC testing:
@@ -74,7 +74,7 @@ Exherbo GCC testing:
     DISTRIBUTION: "exherbo"
     COMPILER: "gcc"
     VERSION: "next"
-    PYTHON_VERSION: "3.11"
+    PYTHON_VERSION: "3.14"
   allow_failure: true
   <<: *build-template
 
@@ -83,7 +83,7 @@ Exherbo clang:
     DISTRIBUTION: "exherbo"
     COMPILER: "clang"
     VERSION: "latest"
-    PYTHON_VERSION: "3.11"
+    PYTHON_VERSION: "3.14"
   <<: *build-template
 
 Gentoo GCC:
@@ -102,7 +102,7 @@ clang-tidy:
     DISTRIBUTION: "exherbo"
     COMPILER: "clang"
     VERSION: "latest"
-    PYTHON_VERSION: "3.11"
+    PYTHON_VERSION: "3.14"
   script:
     - *build-script
     - export PATH="${PATH}:$(llvm-config --prefix)/share/clang"
