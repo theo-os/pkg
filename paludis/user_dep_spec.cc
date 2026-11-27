@@ -1123,7 +1123,6 @@ UserKeyRequirement::as_human_string(const std::shared_ptr<const PackageID> &) co
 const std::string
 UserKeyRequirement::as_raw_string() const
 {
-    std::string op_string = "";
     switch (_imp->op)
     {
         case ukro_equal:
