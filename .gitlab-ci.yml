@@ -15,7 +15,7 @@ stages:
   script:
     - cd ci/docker/${DISTRIBUTION}/paludis-${DISTRIBUTION}-${COMPILER}
     - dockerd >/dev/null 2>&1 &
-    - docker login -u ${DOCKER_USER} -p ${DOCKER_PASSWORD}
+    - printf "%s" "${DOCKER_PASSWORD}" | docker login -u "${DOCKER_USER}" --password-stdin
     - ./build.sh ${VERSION}
     - docker push paludis/${DISTRIBUTION}-${COMPILER}:${VERSION}
 
