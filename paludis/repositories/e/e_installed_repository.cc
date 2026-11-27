@@ -296,11 +296,11 @@ EInstalledRepository::perform_info(
             auto fr(id->from_repositories_key()->parse_value());
             for (const auto & o : *fr)
             {
-                RepositoryName rn(o);
-                if (_imp->params.environment()->has_repository_named(rn))
+                RepositoryName repo_name(o);
+                if (_imp->params.environment()->has_repository_named(repo_name))
                 {
                     const std::shared_ptr<const Repository> r(
-                            _imp->params.environment()->fetch_repository(rn));
+                            _imp->params.environment()->fetch_repository(repo_name));
                     Repository::MetadataConstIterator m(r->find_metadata("info_vars"));
                     if (r->end_metadata() != m)
                     {

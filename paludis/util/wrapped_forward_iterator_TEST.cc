@@ -44,8 +44,8 @@ TEST(WrappedForwardIterator, Works)
     l.push_back(2);
     l.push_back(3);
 
-    typedef WrappedForwardIterator<void, int> I;
-    ASSERT_EQ("1, 2, 3", join(I(l.begin()), I(l.end()), ", "));
-    ASSERT_TRUE(I(l.begin()).underlying_iterator<std::list<int>::iterator>() == l.begin());
+    typedef WrappedForwardIterator<void, int> Iter;
+    ASSERT_EQ("1, 2, 3", join(Iter(l.begin()), Iter(l.end()), ", "));
+    ASSERT_TRUE(Iter(l.begin()).underlying_iterator<std::list<int>::iterator>() == l.begin());
 }
 
