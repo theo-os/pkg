@@ -316,7 +316,7 @@ IPCInputManager::_pipe_command_handler(const std::string & s)
             }
             catch (const Exception & e)
             {
-                _imp->output_manager.reset(new StandardOutputManager);
+                _imp->output_manager = std::make_shared<StandardOutputManager>();
                 if (_imp->on_create)
                     _imp->on_create(_imp->output_manager);
 

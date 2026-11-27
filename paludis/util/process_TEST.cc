@@ -221,7 +221,7 @@ TEST(Process, GrabFDFixed)
 
 TEST(Process, StdinFD)
 {
-    std::unique_ptr<Pipe> input_pipe(new Pipe(true));
+    auto input_pipe(std::make_unique<Pipe>(true));
 
     std::stringstream stdout_stream;
     Process cat_process(ProcessCommand({"rev"}));

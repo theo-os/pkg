@@ -525,7 +525,7 @@ EnvironmentImplementation::fetch_unique_qualified_package_name(const PackageName
     // respectively that at least one repository containing the package thinks
     // the category is important and that the package is in a repository
     // that reports it is important itself
-    std::shared_ptr<QPNIMap> result(new QPNIMap);
+    auto result(std::make_shared<QPNIMap>());
     std::set<std::pair<CategoryNamePart, RepositoryName>, CategoryRepositoryNamePairComparator> checked;
 
     std::shared_ptr<const PackageIDSequence> ids((*this)[selection::AllVersionsUnsorted(
