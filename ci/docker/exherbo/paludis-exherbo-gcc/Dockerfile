@@ -16,6 +16,10 @@ RUN rm /etc/paludis/options.conf \
     && mkdir /etc/paludis/options.conf.d
 
 COPY ./config/options/* /etc/paludis/options.conf.d/
+
+ARG BUILD_JOBS=4
+RUN echo "*/* BUILD_OPTIONS: jobs=${BUILD_JOBS}" > /etc/paludis/options.conf.d/00_build_options.conf
+
 COPY ./config/sets/paludis-deps.conf /etc/paludis/sets/
 RUN echo "*/* ${DEPENDENCY_VERSIONS}" >> /etc/paludis/package_unmask.conf \
     && echo "*/* PYTHON_ABIS: -* ${PYTHON_ABI}" >> /etc/paludis/options.conf.d/python-abis.conf

@@ -9,6 +9,10 @@ RUN rm /etc/paludis/options.conf \
     && mkdir /etc/paludis/options.conf.d
 
 COPY ./config/options/* /etc/paludis/options.conf.d/
+
+ARG BUILD_JOBS=4
+RUN echo "*/* BUILD_OPTIONS: jobs=${BUILD_JOBS}" > /etc/paludis/options.conf.d/00_build_options.conf
+
 COPY ./config/sets/paludis-deps.conf /etc/paludis/sets/
 
 # paludis wants paludisbuild in the group that owns /dev/tty. Under rootless

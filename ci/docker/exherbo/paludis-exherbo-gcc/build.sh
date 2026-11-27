@@ -23,5 +23,6 @@ docker build \
     --pull \
     --build-arg DEPENDENCY_VERSIONS="${DEPENDENCY_VERSIONS}" \
     --build-arg PYTHON_ABI="${PYTHON_ABI}" \
+    ${RUNNER_BUILD_JOBS:+--build-arg BUILD_JOBS="${RUNNER_BUILD_JOBS}"} \
     --tag paludis/exherbo-gcc:${IMAGE_VERSION} \
     .

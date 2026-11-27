@@ -5,5 +5,6 @@ docker build \
     --no-cache \
     --pull \
     --rm \
+    ${RUNNER_BUILD_JOBS:+--build-arg BUILD_JOBS="${RUNNER_BUILD_JOBS}"} \
     --tag paludis/exherbo-clang \
     .
