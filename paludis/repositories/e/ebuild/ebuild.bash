@@ -247,6 +247,9 @@ if [[ -z "${PALUDIS_DO_NOTHING_SANDBOXY}" ]] ; then
                 esandbox allow_readdir "${paludis_d%/}/***"
             done
             unset paludis_d
+
+            # sourced by ebuild_load_em_up_dan in every phase
+            [[ -n ${ROOT} ]] && esandbox allow_read "${ROOT%/}/etc/profile.env"
         fi
     fi
 fi
