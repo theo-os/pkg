@@ -350,15 +350,15 @@ namespace paludis
         }
 
         template <typename T_>
-        static const T_ & depointer(const T_ & t)
+        static std::string stringify_node(const T_ & t)
         {
-            return t;
+            return stringify(t);
         }
 
         template <typename T_>
-        static const T_ & depointer(const std::shared_ptr<T_> & t)
+        static std::string stringify_node(const std::shared_ptr<T_> & t)
         {
-            return *t;
+            return stringify(*t);
         }
 
         void sort(OutputConstIterator_ & i)
@@ -376,7 +376,7 @@ namespace paludis
                         std::make_shared<NoGraphTopologicalOrderExistsError::RemainingNodes>());
                 for (typename DirectedGraph<Node_, Edge_, Comparator_>::NodeConstIterator n(g.begin_nodes()), n_end(g.end_nodes()) ; n != n_end ; ++n)
                     if (done.end() == done.find(*n))
-                        r->add(stringify(depointer(*n)));
+                        r->add(stringify_node(*n));
 
                 throw NoGraphTopologicalOrderExistsError(r);
             }
