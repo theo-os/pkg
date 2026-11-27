@@ -32,6 +32,7 @@ RUN if ! chgrp tty /dev/tty 2>/dev/null; then \
             --keep-targets if-same \
             --keep if-same \
             --permit-old-version "*/*" \
+            --permit-downgrade "*/*" \
             --recommendations ignore \
             --suggestions ignore \
             paludis-deps
