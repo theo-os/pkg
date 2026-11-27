@@ -17,11 +17,27 @@
  * Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <unistd.h>
 #include <errno.h>
 #include <iostream>
+
+namespace
+{
+    bool parse_fd(const char * const s, int & fd)
+    {
+        char * end(nullptr);
+        errno = 0;
+        long v(std::strtol(s, &end, 10));
+        if (0 != errno || end == s || '\0' != *end || v < 0 || v > INT_MAX)
+            return false;
+
+        fd = static_cast<int>(v);
+        return true;
+    }
+}
 
 int
 main(int argc, char *argv[])
@@ -32,8 +48,14 @@ main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    int write_fd(std::atoi(argv[1]));
-    int read_fd(std::atoi(argv[2]));
+    int write_fd(-1);
+    int read_fd(-1);
+    if (! parse_fd(argv[1], write_fd) || ! parse_fd(argv[2], read_fd))
+    {
+        std::cerr << "Error: " << argv[0] << ": bad file descriptor '" << argv[1] << "' or '" << argv[2] << "'" << std::endl;
+        return EXIT_FAILURE;
+    }
+
     if (0 != ::lockf(write_fd, F_LOCK, 0))
     {
         std::cerr << "Error: " << argv[0] << ": lockf failed with " << std::strerror(errno) << std::endl;
