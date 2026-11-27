@@ -334,8 +334,8 @@ namespace
             if (result)
                 add_to = result->top();
 
-            std::shared_ptr<WrappedSpecBase> * p;
-            Data_Get_Struct(val, std::shared_ptr<WrappedSpecBase>, p);
+            std::shared_ptr<const WrappedSpecBase> * p;
+            Data_Get_Struct(val, std::shared_ptr<const WrappedSpecBase>, p);
             (*p)->accept(*this);
         }
 
@@ -442,8 +442,8 @@ namespace
     VALUE
     uri_labels_dep_spec_labels(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         std::shared_ptr<const URILabelsDepSpec> real_ptr(std::static_pointer_cast<const WrappedSpec<URILabelsDepSpec> >(*ptr)->spec());
 
         if (rb_block_given_p())
@@ -467,8 +467,8 @@ namespace
     VALUE
     dependencies_labels_dep_spec_labels(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         std::shared_ptr<const DependenciesLabelsDepSpec> real_ptr(std::static_pointer_cast<const WrappedSpec<DependenciesLabelsDepSpec> >(*ptr)->spec());
 
         if (rb_block_given_p())
@@ -518,8 +518,8 @@ namespace
     VALUE
     block_dep_spec_blocking(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * p;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, p);
+        std::shared_ptr<const WrappedSpecBase> * p;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, p);
         return package_dep_spec_to_value(*std::make_shared<PackageDepSpec>(
                     std::static_pointer_cast<const WrappedSpec<BlockDepSpec> >(*p)->spec()->blocking()));
     }
@@ -583,8 +583,8 @@ namespace
     {
         static VALUE func(VALUE self, VALUE env, VALUE id)
         {
-            std::shared_ptr<WrappedSpecBase> * p;
-            Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, p);
+            std::shared_ptr<const WrappedSpecBase> * p;
+            Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, p);
             std::shared_ptr<Environment> e(value_to_environment(env));
             std::shared_ptr<const PackageID> i(value_to_package_id(id));
             return ((*std::static_pointer_cast<const WrappedSpec<ConditionalDepSpec> >(*p)->spec().get()).*f_)(e.get(), i) ? Qtrue : Qfalse;
@@ -600,8 +600,8 @@ namespace
     VALUE
     package_dep_spec_package(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->package_ptr()))
             return Qnil;
         return qualified_package_name_to_value(*std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->package_ptr());
@@ -616,8 +616,8 @@ namespace
     VALUE
     package_dep_spec_package_name_part(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->package_name_part_ptr()))
             return Qnil;
         return rb_str_new2(stringify(*std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->
@@ -633,8 +633,8 @@ namespace
     VALUE
     package_dep_spec_category_name_part(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->category_name_part_ptr()))
             return Qnil;
         return rb_str_new2(stringify(*std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->
@@ -650,8 +650,8 @@ namespace
     VALUE
     string_dep_spec_text(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         return rb_str_new2(stringify(std::static_pointer_cast<const StringDepSpec>((*ptr)->base_spec())->text()).c_str());
     }
 
@@ -664,8 +664,8 @@ namespace
     template <typename T_>
     VALUE dep_spec_to_s(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         return rb_str_new2(stringify(*std::static_pointer_cast<const WrappedSpec<T_> >(*ptr)->spec()).c_str());
     }
 
@@ -678,8 +678,8 @@ namespace
     VALUE
     package_dep_spec_slot_requirement_ptr(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->slot_requirement_ptr()))
             return Qnil;
         return slot_requirement_to_value(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->slot_requirement_ptr());
@@ -694,8 +694,8 @@ namespace
     VALUE
     package_dep_spec_in_repository_ptr(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->in_repository_ptr()))
             return Qnil;
         return rb_str_new2(stringify((*std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->in_repository_ptr())).c_str());
@@ -710,8 +710,8 @@ namespace
     VALUE
     package_dep_spec_from_repository_ptr(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->from_repository_ptr()))
             return Qnil;
         return rb_str_new2(stringify((*std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->from_repository_ptr())).c_str());
@@ -726,8 +726,8 @@ namespace
     VALUE
     package_dep_spec_installable_to_repository(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         std::shared_ptr<const InstallableToRepository> i2r(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->installable_to_repository_ptr());
         if (! i2r)
             return Qnil;
@@ -748,8 +748,8 @@ namespace
     VALUE
     package_dep_spec_installed_at_path(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         if (! bool(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->installed_at_path_ptr()))
             return Qnil;
         return rb_str_new2(stringify((*std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->installed_at_path_ptr())).c_str());
@@ -764,8 +764,8 @@ namespace
     VALUE
     package_dep_spec_installable_to_path(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         std::shared_ptr<const InstallableToPath> i2p(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->installable_to_path_ptr());
         if (! i2p)
             return Qnil;
@@ -786,8 +786,8 @@ namespace
     VALUE
     package_dep_spec_version_requirements_ptr(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         VALUE result(rb_ary_new());
         VALUE result_hash;
         const auto & version_requirements = std::static_pointer_cast<const WrappedSpec<PackageDepSpec>>(*ptr)->spec()->version_requirements_ptr();
@@ -814,8 +814,8 @@ namespace
     VALUE
     package_dep_spec_use_requirements(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         VALUE result(rb_ary_new());
         VALUE result_hash;
         if (std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->use_requirements_ptr())
@@ -839,8 +839,8 @@ namespace
     VALUE
     package_dep_spec_version_requirements_mode(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         return INT2FIX(std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*ptr)->spec()->version_requirements_mode());
     }
 
@@ -871,8 +871,8 @@ namespace
         static VALUE
         fetch(VALUE self)
         {
-            std::shared_ptr<WrappedSpecBase> * ptr;
-            Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+            std::shared_ptr<const WrappedSpecBase> * ptr;
+            Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
             std::shared_ptr<const FetchableURIDepSpec> f_ptr(std::static_pointer_cast<const FetchableURIDepSpec>((*ptr)->base_spec()));
             return rb_str_new2(((f_ptr.get())->*(m_))().c_str());
         }
@@ -890,8 +890,8 @@ namespace
         static VALUE
         each(VALUE self)
         {
-            std::shared_ptr<WrappedSpecBase> * ptr;
-            Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+            std::shared_ptr<const WrappedSpecBase> * ptr;
+            Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
 
             if ((*ptr)->children())
                 for (const auto & child : *(*ptr)->children())
@@ -912,8 +912,8 @@ namespace
     VALUE
     named_set_dep_spec_name(VALUE self)
     {
-        std::shared_ptr<WrappedSpecBase> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<WrappedSpecBase>, ptr);
+        std::shared_ptr<const WrappedSpecBase> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const WrappedSpecBase>, ptr);
         return rb_str_new2(stringify(std::static_pointer_cast<const WrappedSpec<NamedSetDepSpec> >(*ptr)->spec()->text()).c_str());
     }
 
@@ -982,9 +982,10 @@ namespace
     VALUE
     slot_exact_requirement_slot(VALUE self)
     {
-        std::shared_ptr<const SlotExactPartialRequirement> * ptr;
-        Data_Get_Struct(self, std::shared_ptr<const SlotExactPartialRequirement>, ptr);
-        return rb_str_new2(stringify((*ptr)->slot()).c_str());
+        std::shared_ptr<const SlotRequirement> * ptr;
+        Data_Get_Struct(self, std::shared_ptr<const SlotRequirement>, ptr);
+        auto exact(std::static_pointer_cast<const SlotExactPartialRequirement>(*ptr));
+        return rb_str_new2(stringify(exact->slot()).c_str());
     }
 
     void do_register_dep_spec()
@@ -1296,8 +1297,8 @@ paludis::ruby::value_to_package_dep_spec(VALUE v)
 {
     if (rb_obj_is_kind_of(v, c_package_dep_spec))
     {
-        std::shared_ptr<WrappedSpecBase> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<WrappedSpecBase>, v_ptr);
+        std::shared_ptr<const WrappedSpecBase> * v_ptr;
+        Data_Get_Struct(v, std::shared_ptr<const WrappedSpecBase>, v_ptr);
         return std::static_pointer_cast<const WrappedSpec<PackageDepSpec> >(*v_ptr)->spec();
     }
     else
@@ -1311,8 +1312,8 @@ paludis::ruby::value_to_dependencies_labels_dep_spec(VALUE v)
 {
     if (rb_obj_is_kind_of(v, c_dependencies_labels_dep_spec))
     {
-        std::shared_ptr<WrappedSpecBase> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<WrappedSpecBase>, v_ptr);
+        std::shared_ptr<const WrappedSpecBase> * v_ptr;
+        Data_Get_Struct(v, std::shared_ptr<const WrappedSpecBase>, v_ptr);
         return std::static_pointer_cast<const WrappedSpec<DependenciesLabelsDepSpec> >(*v_ptr)->spec();
     }
     else
@@ -1326,8 +1327,8 @@ paludis::ruby::value_to_dep_spec(VALUE v)
 {
     if (rb_obj_is_kind_of(v, c_dep_spec))
     {
-        std::shared_ptr<WrappedSpecBase> * v_ptr;
-        Data_Get_Struct(v, std::shared_ptr<WrappedSpecBase>, v_ptr);
+        std::shared_ptr<const WrappedSpecBase> * v_ptr;
+        Data_Get_Struct(v, std::shared_ptr<const WrappedSpecBase>, v_ptr);
         return (*v_ptr)->base_spec();
     }
     else

@@ -476,8 +476,8 @@ namespace
     VALUE
     repository_subscript(VALUE self, VALUE raw_name)
     {
-        std::shared_ptr<const Repository> * self_ptr;
-        Data_Get_Struct(self, std::shared_ptr<const Repository>, self_ptr);
+        std::shared_ptr<Repository> * self_ptr;
+        Data_Get_Struct(self, std::shared_ptr<Repository>, self_ptr);
         Repository::MetadataConstIterator it((*self_ptr)->find_metadata(StringValuePtr(raw_name)));
         if ((*self_ptr)->end_metadata() == it)
             return Qnil;
