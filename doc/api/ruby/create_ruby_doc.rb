@@ -4,6 +4,9 @@
 require 'rubygems'
 require 'rdoc/rdoc'
 
+# Our sources and rdoc's templates are UTF-8, whatever the build locale is
+Encoding.default_external = Encoding::UTF_8
+
 module RDoc
 
     class C_Parser_Paludis < Parser::C
