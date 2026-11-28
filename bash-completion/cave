@@ -245,7 +245,7 @@ __cave_compgen() {
 }
 
 declare -gA __cave_list_cache=() __cave_list_time=()
-declare -g __cave_reply=
+declare -ga __cave_list_fds=()
 
 # Sets the caller's 'ttl' to CAVE_COMPLETION_CACHE_TTL or, by default, to a
 # day, as __cave_list_changed sees a sync by the names cache it regenerates,
@@ -347,29 +347,51 @@ __cave_list_store() {
         mv -f "${file}.$$" "${file}" ) 2>/dev/null || __cave_list_nodisk=1
 }
 
-# Sets __cave_reply to what `cave "$@"` prints. Listing packages takes the
-# best part of a second, so output is cached in memory and on disk, under
-# ${XDG_CACHE_HOME:-~/.cache}/cave-completion, until something it comes from
-# changes (see __cave_list_changed), or for at most CAVE_COMPLETION_CACHE_TTL
-# seconds (see __cave_list_ttl).
+# Puts what each `cave <arg>` prints in __cave_list_cache. Listing packages
+# takes the best part of a second, so lists are cached in memory and on
+# disk, under ${XDG_CACHE_HOME:-~/.cache}/cave-completion, until something
+# they come from changes (see __cave_list_changed), or for at most
+# CAVE_COMPLETION_CACHE_TTL seconds (see __cave_list_ttl), and lists that
+# aren't cached are fetched at the same time.
 # This must not run in a subshell, or the cache is lost with it.
 # cave prints configuration warnings on stderr; keep them off the terminal.
-__cave_list() {
-    local key="$*" ttl now dir=
+__cave_list_fetch() {
+    local key ttl now out fd dir=
+    local -A fds=()
+
+    # close what a ^C during an earlier fetch left open
+    for fd in "${__cave_list_fds[@]}" ; do
+        { exec {fd}<&- ; } 2>/dev/null
+    done
+    __cave_list_fds=()
 
     __cave_list_ttl
     printf -v now '%(%s)T' -1
     (( ttl )) && __cave_list_dir
 
-    if (( ttl )) && __cave_list_load "${key}" ; then
-        __cave_reply=${__cave_list_cache[${key}]}
-        return
-    fi
+    for key in "$@" ; do
+        (( ttl )) && __cave_list_load "${key}" && continue
+        # cave's exit status follows its output
+        exec {fd}< <(cave ${key} 2>/dev/null; echo $?)
+        fds[${key}]=${fd}
+        __cave_list_fds+=( "${fd}" )
+    done
 
-    # don't cache or offer a failure's output, such as from a broken
-    # configuration that is about to be fixed
-    __cave_reply=$(cave "$@" 2>/dev/null) || { __cave_reply=; return 1; }
-    __cave_list_store "${key}" "${__cave_reply}"
+    for key in "${!fds[@]}" ; do
+        fd=${fds[${key}]}
+        IFS= read -r -d '' out <&${fd}
+        exec {fd}<&-
+        out=${out%$'\n'}
+        # don't cache or offer a failure's output, such as from a broken
+        # configuration that is about to be fixed
+        if [[ ${out##*$'\n'} == 0 ]] ; then
+            [[ ${out} == *$'\n'* ]] && out=${out%$'\n'*} || out=
+            __cave_list_store "${key}" "${out}"
+        else
+            unset "__cave_list_cache[${key}]" "__cave_list_time[${key}]"
+        fi
+    done
+    __cave_list_fds=()
 }
 
 # Completes from what one or more cave listing commands print, each given
@@ -378,9 +400,9 @@ __cave_compgen_lists() {
     local c bare_matched=
 
     COMPREPLY=()
+    __cave_list_fetch "$@"
     for c in "$@" ; do
-        __cave_list ${c}
-        __cave_match "${__cave_reply}"
+        __cave_match "${__cave_list_cache[${c}]-}"
     done
     __cave_match_done
 }
