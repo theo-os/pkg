@@ -1021,38 +1021,79 @@ _cave_list_store() {
       mv -f ${file}.$$ ${file} ) 2>/dev/null || typeset -g _cave_list_nodisk=1
 }
 
-# Fills the array named by $1 with the lines `cave $2...` prints.  Listing
-# packages takes the best part of a second, so output is cached in memory
-# and, with the use-cache style, on disk, until something it comes from
-# changes (see _cave_list_changed), or for at most CAVE_COMPLETION_CACHE_TTL
-# seconds (see _cave_list_ttl).  cave's configuration warnings go to stderr,
-# so keep them off the terminal.
-(( ${+functions[_cave_list]} )) ||
-_cave_list() {
+# Puts what each `cave <arg>` prints in _cave_list_cache.  Listing packages
+# takes the best part of a second, so lists are cached in memory and, with
+# the use-cache style, on disk, until something they come from changes (see
+# _cave_list_changed), or for at most CAVE_COMPLETION_CACHE_TTL seconds
+# (see _cave_list_ttl), and lists that aren't cached are fetched at the
+# same time.  cave's configuration warnings go to stderr, so keep them off
+# the terminal.
+(( ${+functions[_cave_list_fetch]} )) ||
+_cave_list_fetch() {
   typeset -gA _cave_list_cache _cave_list_time
-  local key="${(j: :)@[2,-1]}" ttl dir= now __cave_out
+  local key ttl fd dir= now out buf
+  local -a lines
+  local -A fds
   _cave_list_ttl
   zmodload -F zsh/datetime p:EPOCHSECONDS
+  zmodload -F zsh/system b:sysread
   now=${EPOCHSECONDS}
-  (( ttl )) && _cave_list_dir
 
   # _arguments runs the actions for operands on a word that starts with -
   # or +, too, when it is completing an option.  No name that cave lists
   # starts with -, though a category or set may start with +, so offer
   # what is cached, but don't run cave for it.
-  if [[ ${PREFIX}${SUFFIX} == [-+]* ]]; then
-    __cave_out=${_cave_list_cache[${key}]-}
-  elif (( ttl )) && _cave_list_load ${key}; then
-    __cave_out=${_cave_list_cache[${key}]}
-  # don't cache or offer a failure's output, such as from a broken
-  # configuration that is about to be fixed
-  elif __cave_out="$(cave "${@[2,-1]}" 2>/dev/null)"; then
-    _cave_list_store ${key} "${__cave_out}"
-  else
-    __cave_out=
-  fi
+  [[ ${PREFIX}${SUFFIX} == [-+]* ]] && return
 
-  set -A "$1" ${(f)__cave_out}
+  (( ttl )) && _cave_list_dir
+  {
+    for key; do
+      (( ttl )) && _cave_list_load ${key} && continue
+      # cave's exit status follows its output
+      exec {fd}< <(cave ${=key} 2>/dev/null; print -r -- $?)
+      fds[${key}]=${fd}
+    done
+
+    for key fd in ${(kv)fds}; do
+      # not $(<&${fd}), which is a null command, so runs more, or nothing
+      # with the SH_NULLCMD option
+      out=
+      while sysread -i ${fd} -s 65536 buf; do
+        out+=${buf}
+      done
+      # split, as ${out%$'\n'*} takes seconds on the list of packages
+      lines=( "${(@f)${out%$'\n'}}" )
+      # don't cache or offer a failure's output, such as from a broken
+      # configuration that is about to be fixed
+      if [[ ${lines[-1]} == 0 ]]; then
+        _cave_list_store ${key} "${(F)lines[1,-2]}"
+      else
+        unset "_cave_list_cache[${key}]" "_cave_list_time[${key}]"
+      fi
+    done
+  } always {
+    # also on ^C, which would otherwise leave them open in the shell
+    for fd in ${fds}; do
+      exec {fd}<&-
+    done
+  }
+}
+
+# Fetches the lists given at the same time, ahead of completing from each.
+# With the cache off, each would be fetched again anyway.
+(( ${+functions[_cave_list_prefetch]} )) ||
+_cave_list_prefetch() {
+  local ttl
+  _cave_list_ttl
+  (( ttl )) && _cave_list_fetch "$@"
+}
+
+# Fills the array named by $1 with the lines `cave $2...` prints.
+(( ${+functions[_cave_list]} )) ||
+_cave_list() {
+  local key="${(j: :)@[2,-1]}"
+  _cave_list_fetch "${key}"
+  set -A "$1" ${(f)_cave_list_cache[${key}]}
 }
 
 # Offers the lines `cave $3...` prints as matches of tag $1, described
@@ -1124,6 +1165,7 @@ _cave_sets() {
 
 (( ${+functions[_cave_packages_or_sets]} )) ||
 _cave_packages_or_sets() {
+  _cave_list_prefetch print-packages print-sets
   _alternative 'packages:package:_cave_packages' 'sets:set:_cave_sets'
 }
 
@@ -1146,7 +1188,8 @@ _cave_show_objects() {
     (r|repository) _cave_repositories ;;
     (s|set) _cave_sets ;;
     (p|package|w|wildcard) _cave_packages ;;
-    (*) _alternative 'packages:package:_cave_packages' 'sets:set:_cave_sets' \
+    (*) _cave_list_prefetch print-packages print-sets print-repositories
+        _alternative 'packages:package:_cave_packages' 'sets:set:_cave_sets' \
           'repositories:repository:_cave_repositories' ;;
   esac
 }
