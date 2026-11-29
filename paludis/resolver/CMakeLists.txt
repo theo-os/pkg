@@ -122,6 +122,10 @@ if(ENABLE_GTEST)
                        libpaludisresolver
                        libpaludisutil)
   endforeach()
+  paludis_add_test(job_TEST GTEST
+                   LINK_LIBRARIES
+                     libpaludisresolver
+                     libpaludisutil)
   if(ENABLE_PBINS)
     paludis_add_test(resolver_TEST_promote_binaries GTEST
                      LINK_LIBRARIES
