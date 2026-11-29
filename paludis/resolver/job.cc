@@ -28,9 +28,39 @@
 #include <paludis/name.hh>
 #include <paludis/dep_spec.hh>
 #include <paludis/user_dep_spec.hh>
+#include <mutex>
 
 using namespace paludis;
 using namespace paludis::resolver;
+
+namespace
+{
+    /* cave execute-resolution replaces a job's state from an Executor thread
+     * while the main thread reads it for other jobs' can_run(), and copying a
+     * shared_ptr whilst it is being assigned corrupts its reference count. */
+    class LockedJobState
+    {
+        private:
+            mutable std::mutex _mutex;
+            std::shared_ptr<JobState> _state;
+
+        public:
+            std::shared_ptr<JobState> get() const
+            {
+                std::scoped_lock lock(_mutex);
+                return _state;
+            }
+
+            void set(std::shared_ptr<JobState> s)
+            {
+                {
+                    std::scoped_lock lock(_mutex);
+                    _state.swap(s);
+                }
+                /* s now holds the old state, released here without the lock */
+            }
+    };
+}
 
 namespace paludis
 {
@@ -117,7 +147,7 @@ namespace paludis
     {
         const std::shared_ptr<const JobRequirements> requirements;
         const PackageDepSpec origin_id_spec;
-        std::shared_ptr<JobState> state;
+        LockedJobState state;
         const bool was_target;
 
         Imp(
@@ -151,13 +181,13 @@ FetchJob::origin_id_spec() const
 const std::shared_ptr<JobState>
 FetchJob::state() const
 {
-    return _imp->state;
+    return _imp->state.get();
 }
 
 void
 FetchJob::set_state(const std::shared_ptr<JobState> & s)
 {
-    _imp->state = s;
+    _imp->state.set(s);
 }
 
 bool
@@ -217,7 +247,7 @@ namespace paludis
         const std::shared_ptr<const Sequence<PackageDepSpec> > replacing_specs;
         const bool was_target;
 
-        std::shared_ptr<JobState> state;
+        LockedJobState state;
 
         Imp(
                 const std::shared_ptr<const JobRequirements> & q,
@@ -279,13 +309,13 @@ InstallJob::replacing_specs() const
 const std::shared_ptr<JobState>
 InstallJob::state() const
 {
-    return _imp->state;
+    return _imp->state.get();
 }
 
 void
 InstallJob::set_state(const std::shared_ptr<JobState> & s)
 {
-    _imp->state = s;
+    _imp->state.set(s);
 }
 
 bool
@@ -361,7 +391,7 @@ namespace paludis
         const std::shared_ptr<const Sequence<PackageDepSpec> > ids_to_remove_specs;
         const bool was_target;
 
-        std::shared_ptr<JobState> state;
+        LockedJobState state;
 
         Imp(
                 const std::shared_ptr<const JobRequirements> & q,
@@ -396,13 +426,13 @@ UninstallJob::ids_to_remove_specs() const
 const std::shared_ptr<JobState>
 UninstallJob::state() const
 {
-    return _imp->state;
+    return _imp->state.get();
 }
 
 void
 UninstallJob::set_state(const std::shared_ptr<JobState> & s)
 {
-    _imp->state = s;
+    _imp->state.set(s);
 }
 
 bool
