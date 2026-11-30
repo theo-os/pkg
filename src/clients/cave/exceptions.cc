@@ -25,11 +25,36 @@
 #include <paludis/util/wrapped_forward_iterator.hh>
 #include <paludis/util/iterator_funcs.hh>
 #include <paludis/package_id.hh>
+#include <paludis/metadata_key.hh>
+#include <paludis/slot.hh>
 #include <paludis/dep_spec.hh>
 #include <paludis/fuzzy_finder.hh>
 
 using namespace paludis;
 using namespace cave;
+
+std::string
+stringify_package_id_with_slot(const PackageID & id)
+{
+    try
+    {
+        const auto slot_key(id.slot_key());
+        std::string result(stringify(id));
+        if (! slot_key)
+            return result;
+
+        const std::string slot(":" + stringify(slot_key->parse_value().parallel_value()));
+        const auto pos(result.find("::"));
+        if (pos != std::string::npos &&
+                ! (pos >= slot.length() && 0 == result.compare(pos - slot.length(), slot.length(), slot)))
+            result.insert(pos, slot);
+        return result;
+    }
+    catch (...)
+    {
+        return stringify(id);
+    }
+}
 
 NothingMatching::NothingMatching(const PackageDepSpec & spec) noexcept :
     Exception("Found nothing suitable matching '" + stringify(spec) + "'")
@@ -53,14 +78,14 @@ NothingMatchingWithSuggestions::NothingMatchingWithSuggestions(const std::string
 
 BeMoreSpecific::BeMoreSpecific(const PackageDepSpec & spec, const std::shared_ptr<const PackageIDSequence> & s) noexcept :
     Exception("Found multiple suitable IDs matching '" + stringify(spec) + "': { '" + join(indirect_iterator(s->begin()),
-                indirect_iterator(s->end()), "', '") + "' }")
+                indirect_iterator(s->end()), "', '", stringify_package_id_with_slot) + "' }")
 {
 }
 
 BeMoreSpecific::BeMoreSpecific(const PackageDepSpec & spec, const std::shared_ptr<const PackageIDSequence> & s,
         const std::string & extra_message) noexcept :
     Exception("Found multiple suitable IDs matching '" + stringify(spec) + "': { '" + join(indirect_iterator(s->begin()),
-                indirect_iterator(s->end()), "', '") + "' }. " + extra_message)
+                indirect_iterator(s->end()), "', '", stringify_package_id_with_slot) + "' }. " + extra_message)
 {
 }
 
