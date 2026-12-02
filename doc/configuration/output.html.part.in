@@ -67,8 +67,11 @@ filename = ${root}/var/tmp/paludis/%{time}-%{action}-%{full_name}.stderr
 keep_on_empty = false
 keep_on_success = true
 summary_output_manager = format_messages_standard
-summary_output_message = Stderr: ${filename}
+summary_output_message = Stderr: %{filename}
 </pre>
+
+<p>In <code>summary_output_message</code>, <code>%{filename}</code> is the path of the file that was written, with
+any repeated slashes removed. <code>${filename}</code> gives the <code>filename</code> setting as it was written in the file instead.</p>
 
 <p>You can also override default output managers. To really confuse everyone, you could use:</p>
 
