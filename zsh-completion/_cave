@@ -12,15 +12,15 @@ _cave()
 
   _cave_arguments=(
     '(-E --environment)'{-E,--environment}'[Environment specification]:environment specification: '
-    '(--log-level -L)'{--log-level,-L}'[Specify the log level]:log level:((debug\:"Show debug output (noisy)"
-                                                                               d\:"Show debug output (noisy)"
-                                                                              qa\:"Show QA messages and warnings only (default)"
-                                                                               q\:"Show QA messages and warnings only (default)"
-                                                                         warning\:"Show warnings only"
-                                                                               w\:"Show warnings only"
-                                                                          silent\:"Suppress all log messages (UNSAFE)"
-                                                                               s\:"Suppress all log messages (UNSAFE)"))'
-    '(--colour -c)'{--colour,-c}'[Specify whether to use colour]:When:((auto a yes y no n))'
+    '(--log-level -L)'{--log-level,-L+}'[Specify the log level]:log level: _cave_enum "log level" debug\:"Show debug output (noisy)"
+                                                                                                     d\:"Show debug output (noisy)"
+                                                                                                    qa\:"Show QA messages and warnings only (default)"
+                                                                                                     q\:"Show QA messages and warnings only (default)"
+                                                                                               warning\:"Show warnings only"
+                                                                                                     w\:"Show warnings only"
+                                                                                                silent\:"Suppress all log messages (UNSAFE)"
+                                                                                                     s\:"Suppress all log messages (UNSAFE)"'
+    '(--colour -c)'{--colour,-c+}'[Specify whether to use colour]:When: _cave_enum When auto a yes y no n'
     '(--help -h)'{--help,-h}'[Display help messsage]'
     '(-v --version)'{-v,--version}'[Display version information]'
   )
@@ -178,11 +178,11 @@ _cave_cmd_execute-resolution()
     '*--world-specs[Use the specified spec or set name for updating world]:Spec: ' \
     '*--removed-if-dependent-names[If nothing is left with the specified name, also remove it from world]:Name: ' \
     '(--preserve-world -1 --no-preserve-world +1)'{--preserve-world,-1,--no-preserve-world,+1}'[Do not modify the world set]' \
-    '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
+    '(--continue-on-failure -C)'{--continue-on-failure,-C+}'[Whether to continue after an error occurs]:When: _cave_enum When never n if-satisfied s if-independent i always a' \
     '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
     '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
-    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]:Jobs: ' \
+    '(--fetch-jobs -J)'{--fetch-jobs,-J+}'[The number of parallel fetch jobs to launch]:Jobs: ' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--abort-at-phase[Abort when a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--skip-until-phase[Skip every phase until a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -206,7 +206,7 @@ _cave_cmd_generate-metadata()
 
 _cave_match_arguments=(
     '(--help -h)'{--help,-h}'[Display help messsage]'
-    '(--type -t)'{--type,-t}'[Specify which matching algorithm to use]:Matching:((text t exact x regex r))'
+    '(--type -t)'{--type,-t+}'[Specify which matching algorithm to use]:Matching: _cave_enum Matching text t exact x regex r'
     '(--case-sensitive -C --no-case-sensitive +C)'{--case-sensitive,-C,--no-case-sensitive,+C}'[Make matching case sensitive]'
     '(--and -& --no-and +&)'{--and,-\&,--no-and,+\&}'[If multiple patterns are specified, require that all patterns match]'
     '(--not -! --no-not +!)'{--not,-\!,--no-not,+\!}'[Invert the results of pattern matches]'
@@ -299,9 +299,9 @@ _cave_cmd_import()
     '(--execute -x --no-execute +x)'{--execute,-x,--no-execute,+x}'[Execute the suggested actions]' \
     '(--location -l)'{--location,-l}'[Specify the directory containing the image to install]:directory:_directories' \
     '(--install-under -u)'{--install-under,-u}'[Install under the specified directory, rather than /]:directory:_directories' \
-    '(--rewrite-ids-over-to-root -r)'{--rewrite-ids-over-to-root,-r}'[Change any UID or GID over this value to 0]:ID: ' \
-    '(--strip -s)'{--strip,-s}'[Specify whether to strip and split objects being installed]:When:((config c always a never n))' \
-    '(--preserve-work -p)'{--preserve-work,-p}'[Specify whether to avoid carrying out destructive merge actions]:When:((config c always a never n))' \
+    '(--rewrite-ids-over-to-root -r)'{--rewrite-ids-over-to-root,-r+}'[Change any UID or GID over this value to 0]:ID: ' \
+    '(--strip -s)'{--strip,-s+}'[Specify whether to strip and split objects being installed]:When: _cave_enum When config c always a never n' \
+    '(--preserve-work -p)'{--preserve-work,-p+}'[Specify whether to avoid carrying out destructive merge actions]:When: _cave_enum When config c always a never n' \
     '(--description -D)'{--description,-D}'[Specify a description for the package]:Description: ' \
     '*'{--build-dependency,-B}'[Specify a build dependency]:Package:_cave_packages' \
     '*'{--run-dependency,-R}'[Specify a run dependency]:Package:_cave_packages' \
@@ -350,14 +350,14 @@ _cave_cmd_owner()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--type -t)'{--type,-t}'[Which type of match algorithm to use]:match algorithm:((auto\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
-                                                                                   a\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
-                                                                            basename\:"Basename match"
-                                                                                   b\:"Basename match"
-                                                                                full\:"Full match"
-                                                                                   f\:"Full match"
-                                                                             partial\:"Partial match"
-                                                                                   p\:"Partial match"))' \
+    '(--type -t)'{--type,-t+}'[Which type of match algorithm to use]:match algorithm: _cave_enum "match algorithm" auto\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
+                                                                                                               a\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
+                                                                                                        basename\:"Basename match"
+                                                                                                               b\:"Basename match"
+                                                                                                            full\:"Full match"
+                                                                                                               f\:"Full match"
+                                                                                                         partial\:"Partial match"
+                                                                                                               p\:"Partial match"' \
     '(--dereference -d --no-dereference +d)'{--dereference,-d,--no-dereference,+d}'[If the pattern is a path that exists and is a symbolic link, dereference it recursively, and then search for the real path]' \
     '*'{--matching,-m}'[Show only IDs matching this spec]:package spec:_cave_packages' \
     '*:file:_files'
@@ -434,7 +434,7 @@ _cave_cmd_print-best-version()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--format -f)'{--format,-f}'[Select the output format]:Format:((full f spec s name n version v name-version V))' \
+    '(--format -f)'{--format,-f+}'[Select the output format]:Format: _cave_enum Format full f spec s name n version v name-version V' \
     ':package depspec:_cave_packages' && return 0
 }
 
@@ -513,16 +513,16 @@ _cave_cmd_print-id-contents()
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     '--format[Select the output format]:format: ' \
-    '*'{--type,-t}'[Display only entries of the specified type]:contents type:((all\:"Show all entries"
-                                                                                a\:"Show all entries"
-                                                                                file\:"Show only file entries"
-                                                                                f\:"Show only file entries"
-                                                                                dir\:"Show only directory entries"
-                                                                                d\:"Show only directory entries"
-                                                                                sym\:"Show only symlink entries"
-                                                                                s\:"Show only symlink entries"
-                                                                                other\:"Show only other entries"
-                                                                                o\:"Show only other entries"))' \
+    '*'{--type,-t+}'[Display only entries of the specified type]:contents type: _cave_enum "contents type" all\:"Show all entries"
+                                                                                                          a\:"Show all entries"
+                                                                                                          file\:"Show only file entries"
+                                                                                                          f\:"Show only file entries"
+                                                                                                          dir\:"Show only directory entries"
+                                                                                                          d\:"Show only directory entries"
+                                                                                                          sym\:"Show only symlink entries"
+                                                                                                          s\:"Show only symlink entries"
+                                                                                                          other\:"Show only other entries"
+                                                                                                          o\:"Show only other entries"' \
     ':package depspec:_cave_packages' && return 0
 }
 
@@ -731,13 +731,13 @@ _cave_resolve_arguments=(
     '*'{--remove-if-dependent,-r}'[Remove dependent packages that might be broken by other changes if those packages match the specified specification]:Spec:_cave_packages' \
     '*'{--less-restrictive-remove-blockers,-l}'[Use less restrictive blockers for packages matching the supplied specification if that package is to be removed by --remove-if-dependent]:Spec:_cave_packages' \
     '*'{--reinstall-dependents-of,-D}'[Force any installed package that is dependent upon any installed package matching the supplied spec to be reinstalled]:Spec:_cave_packages' \
-    '(--keep-targets -K)'{--keep-targets,-K}'[Select whether to keep target packages]:When:((auto a never n if-transient t if-same-metadata m if-same s if-same-version v if-possible p))' \
-    '(--keep -k)'{--keep,-k}'[Select whether to keep installed packages that are not targets]:When:((never n if-transient t if-same-metadata m if-same s if-same-version v if-possible p))' \
-    '(--reinstall-scm -R)'{--reinstall-scm,-R}'[Select whether to reinstall SCM packages that would otherwise be kept]:When:((always a daily d weekly w never n))' \
+    '(--keep-targets -K)'{--keep-targets,-K+}'[Select whether to keep target packages]:When: _cave_enum When auto a never n if-transient t if-same-metadata m if-same s if-same-version v if-possible p' \
+    '(--keep -k)'{--keep,-k+}'[Select whether to keep installed packages that are not targets]:When: _cave_enum When never n if-transient t if-same-metadata m if-same s if-same-version v if-possible p' \
+    '(--reinstall-scm -R)'{--reinstall-scm,-R+}'[Select whether to reinstall SCM packages that would otherwise be kept]:When: _cave_enum When always a daily d weekly w never n' \
     '*'{--with,-w}'[Never keep installed packages with the supplied package name]:Spec:_cave_packages' \
     '*'{--without,-W}'[Keep installed packages with the supplied package name if possible]:Spec:_cave_packages' \
-    '(--target-slots -S)'{--target-slots,-S}'[Which slots to consider for targets]:Which:((best-or-installed x installed-or-best i all a best b))' \
-    '(--slots -s)'{--slots,-s}'[Which slots to consider for packages that are not targets]:Which:((best-or-installed x installed-or-best i all a best b))' \
+    '(--target-slots -S)'{--target-slots,-S+}'[Which slots to consider for targets]:Which: _cave_enum Which best-or-installed x installed-or-best i all a best b' \
+    '(--slots -s)'{--slots,-s+}'[Which slots to consider for packages that are not targets]:Which: _cave_enum Which best-or-installed x installed-or-best i all a best b' \
     '(--follow-installed-build-dependencies -B --no-follow-installed-build-dependencies +B)'{--follow-installed-build-dependencies,-B,--no-follow-installed-build-dependencies,+B}'[Follow build dependencies for installed packages]' \
     '(--no-follow-installed-dependencies -n --no-no-follow-installed-dependencies +n)'{--no-follow-installed-dependencies,-n,--no-no-follow-installed-dependencies,+n}'[Ignore dependencies for installed packages]' \
     '*'{--no-dependencies-from,-0}'[Ignore dependencies (not blockers) from packages matching the supplied specification]:Spec:_cave_packages' \
@@ -757,10 +757,10 @@ _cave_resolve_arguments=(
     '*'{--not-usable,-N}'[Consider installed packages matching the supplied specification as being unusable when breaking dependency cycles]:Spec:_cave_packages' \
     '*'{--early,-E}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec first]:Spec:_cave_packages' \
     '*'{--late,-L}'[When given a collection of otherwise equally desirable packages to order, order packages matching the supplied spec last]:Spec:_cave_packages' \
-    '(--make -m)'{--make,-m}'[Specify what to do with targets]:Make:((auto a install i binaries b chroot c cross-compile x))' \
-    '(--make-dependencies -M)'{--make-dependencies,-M}'[Specify what to do with dependencies of targets]:When:((auto runtime r all a none n))' \
+    '(--make -m)'{--make,-m+}'[Specify what to do with targets]:Make: _cave_enum Make auto a install i binaries b chroot c cross-compile x' \
+    '(--make-dependencies -M)'{--make-dependencies,-M+}'[Specify what to do with dependencies of targets]:When: _cave_enum When auto runtime r all a none n' \
     '*'{--via-binary,-b}'[When building a package matching the supplied spec, create a binary package and use that for the install]:Spec:_cave_packages' \
-    '(--dependencies-to-slash -/)'{--dependencies-to-slash,-/}'[Specify what to do with dependencies for the / filesystem when not working on /]:When:((all a runtime r build b none n))' \
+    '(--dependencies-to-slash -/)'{--dependencies-to-slash,-/+}'[Specify what to do with dependencies for the / filesystem when not working on /]:When: _cave_enum When all a runtime r build b none n' \
     '*'{--chroot-path,-2}'[When making a chroot, only consider destination repositories whose root is this value]:Root:_directories'
     '*'{--cross-host,-4}'[Specify which cross host to use]:Host:' \
     '(--one-binary-per-slot --no-one-binary-per-slot)'{--one-binary-per-slot,--no-one-binary-per-slot}'[When building a binary package, remove other versions in the same repository and slot]' \
@@ -769,11 +769,11 @@ _cave_resolve_arguments=(
     '(--dump --no-dump)'{--dump,--no-dump}'[Dump debug output]' \
     '(--dump-restarts --no-dump-restarts)'{--dump-restarts,--no-dump-restarts}'[Dump restarts]' \
     '(--preserve-world -1 --no-preserve-world +1)'{--preserve-world,-1,--no-preserve-world,+1}'[Do not modify the world set]' \
-    '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
+    '(--continue-on-failure -C)'{--continue-on-failure,-C+}'[Whether to continue after an error occurs]:When: _cave_enum When never n if-satisfied s if-independent i always a' \
     '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
     '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
-    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]:Jobs: ' \
+    '(--fetch-jobs -J)'{--fetch-jobs,-J+}'[The number of parallel fetch jobs to launch]:Jobs: ' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--abort-at-phase[Abort when a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--skip-until-phase[Skip every phase until a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -817,11 +817,11 @@ _cave_cmd_resume()
     '(--retry-failed -r --no-retry-failed +r)'{--retry-failed,-r,--no-retry-failed,+r}'[Retry any job that has already failed]' \
     '(--retry-skipped -R --no-retry-skipped +R)'{--retry-skipped,-R,--no-retry-skipped,+R}'[Retry any job that has already been skipped]' \
     '(--skip-failed -s --no-skip-failed +s)'{--skip-failed,-s,--no-skip-failed,+s}'[Skip any job that has already failed]' \
-    '(--continue-on-failure -C)'{--continue-on-failure,-C}'[Whether to continue after an error occurs]:When:((never n if-satisfied s if-independent i always a))' \
+    '(--continue-on-failure -C)'{--continue-on-failure,-C+}'[Whether to continue after an error occurs]:When: _cave_enum When never n if-satisfied s if-independent i always a' \
     '(--resume-file --no-resume-file)--resume-file[Write resume information to the specified file]:file:_files' \
     '(--resume-file --no-resume-file)--no-resume-file[Do not write resume information]' \
     '(--fetch -f --no-fetch +f)'{--fetch,-f,--no-fetch,+f}'[Skip any jobs that are not fetch jobs]' \
-    '(--fetch-jobs -J)'{--fetch-jobs,-J}'[The number of parallel fetch jobs to launch]:Jobs: ' \
+    '(--fetch-jobs -J)'{--fetch-jobs,-J+}'[The number of parallel fetch jobs to launch]:Jobs: ' \
     '*--skip-phase[Skip the named phases]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--abort-at-phase[Abort when a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
     '*--skip-until-phase[Skip every phase until a named phase is encountered]:Phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -850,7 +850,7 @@ _cave_cmd_show()
 {
   _arguments -s : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
-    '(--type -t)'{--type,-t}'[Specify the type of the specified objects]:object type:((auto a repository r set s wildcard w package p))' \
+    '(--type -t)'{--type,-t+}'[Specify the type of the specified objects]:object type: _cave_enum "object type" auto a repository r set s wildcard w package p' \
     '(--no-keys -n --no-no-keys +n)'{--no-keys,-n,--no-no-keys,+n}'[Do not show any metadata keys]' \
     '(--complex-keys -c --no-complex-keys +c)'{--complex-keys,-c,--no-complex-keys,+c}'[Show complex keys]' \
     '(--internal-keys -i --no-internal-keys +i)'{--internal-keys,-i,--no-internal-keys,+i}'[Show keys marked as internal-only]' \
@@ -1179,6 +1179,20 @@ _cave_resolve_passthrough() {
   shift $(( i - 1 )) words
   (( CURRENT -= i - 1 ))
   _arguments -s : ${_cave_resolve_arguments[@]}
+}
+
+# Completes an enum option's value: _cave_enum <description> <value[:desc]>...
+# A value attached to its short option (-Cs) can only be a single letter,
+# and only to an option that starts the word: in -xCs, -C takes the next
+# word as its value.
+(( ${+functions[_cave_enum]} )) ||
+_cave_enum() {
+  local -a values=("${@[2,-1]}")
+  if [[ -n ${IPREFIX} ]]; then
+    [[ ${IPREFIX} == -? ]] || return 1
+    values=(${(M)values:#?(|:*)})
+  fi
+  _describe -t values "${1}" values
 }
 
 # What `cave show` takes depends on --type; auto means any of them.
