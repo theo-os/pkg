@@ -191,9 +191,12 @@ FileOutputManager::factory_create(
     if (! summary_output_manager_s.empty())
         summary_output_manager = create_child_function(summary_output_manager_s);
 
-    summary_output_message_s = replace_vars_func(summary_output_message_s, std::make_shared<Map<std::string, std::string>>());
+    FSPath filename(filename_s);
+    auto summary_vars(std::make_shared<Map<std::string, std::string>>());
+    summary_vars->insert("filename", stringify(filename));
+    summary_output_message_s = replace_vars_func(summary_output_message_s, summary_vars);
 
-    return std::make_shared<FileOutputManager>(FSPath(filename_s),
+    return std::make_shared<FileOutputManager>(filename,
                 destringify<bool>(keep_on_success_s), destringify<bool>(keep_on_empty_s),
                 summary_output_manager, summary_output_message_s);
 }

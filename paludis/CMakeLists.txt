@@ -272,6 +272,7 @@ foreach(test
           elike_dep_parser
           elike_use_requirement
           environment_implementation
+          file_output_manager
           filter
           filtered_generator
           fs_merger
