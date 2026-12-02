@@ -313,15 +313,13 @@ namespace
                         ((+simple_parser::any_except("} \t\r\n%")) >> token) &
                         simple_parser::exact("}")))
             {
-                Map<std::string, std::string>::ConstIterator v(override_vars->find(token));
-                if (v == override_vars->end())
-                    v = vars->find(token);
-                if (v == vars->end())
-                    v = file_vars->find(token);
-                if (v == file_vars->end())
+                Map<std::string, std::string>::ConstIterator v;
+                if (override_vars->end() != (v = override_vars->find(token)) ||
+                        vars->end() != (v = vars->find(token)) ||
+                        file_vars->end() != (v = file_vars->find(token)))
+                    result.append(v->second);
+                else
                     throw PaludisConfigError("No variable named '" + token + "' in var string '" + s + "'");
-
-                result.append(v->second);
             }
             else
                 throw PaludisConfigError("Invalid var string '" + s + "'");
