@@ -3,6 +3,12 @@ stages:
   - clang-tidy
   - build
 
+variables:
+  # The Docker Hub namespace the CI images are pushed to and pulled from. A
+  # fork can set this, with DOCKER_USER and DOCKER_PASSWORD, in its CI/CD
+  # variables to build and test with its own images.
+  IMAGE_PREFIX: paludis
+
 .dockerimage-template: &dockerimage-template
   stage: docker-images
   image: exherbo/exherbo_did
@@ -17,7 +23,8 @@ stages:
     - dockerd >/dev/null 2>&1 &
     - printf "%s" "${DOCKER_PASSWORD}" | docker login -u "${DOCKER_USER}" --password-stdin
     - ./build.sh ${VERSION}
-    - docker push paludis/${DISTRIBUTION}-${COMPILER}:${VERSION}
+    - docker tag paludis/${DISTRIBUTION}-${COMPILER}:${VERSION} ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}
+    - docker push ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}
 
 .build-script: &build-script
   - mkdir -pv build-obj && cd build-obj
@@ -26,7 +33,7 @@ stages:
 
 .build-template: &build-template
   stage: build
-  image: paludis/${DISTRIBUTION}-${COMPILER}:${VERSION}
+  image: ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}
   tags:
     - x86_64
   script:
