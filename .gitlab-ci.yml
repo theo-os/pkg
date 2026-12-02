@@ -14,6 +14,7 @@ variables:
   image: exherbo/exherbo_did
   tags:
     - did
+    - x86_64
   only:
     refs:
       - schedules
