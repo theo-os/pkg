@@ -8,6 +8,7 @@ COPY ./config/package.use /etc/portage/package.use/use.conf
 COPY ./config/package.mask /etc/portage/package.mask/mask.conf
 COPY ./config/package.accept_keywords /etc/portage/package.accept_keywords/keywords.conf
 COPY ./config/sets/paludis-deps /etc/portage/sets/
+COPY ./config/profile/use.stable.mask /etc/portage/profile/
 
 RUN emerge --update --newuse --deep -v @world \
     && emerge --update --newuse --deep -v @paludis-deps \

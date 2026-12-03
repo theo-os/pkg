@@ -1,0 +1,2 @@
+# Paludis needs Ruby 3.4 or later, whose target Gentoo masks on stable packages
+-ruby_targets_ruby34

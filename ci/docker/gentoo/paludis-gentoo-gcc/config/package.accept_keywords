@@ -1,0 +1,4 @@
+# Paludis needs Ruby 3.4 or later, which is still in testing on Gentoo
+dev-lang/ruby:3.4 ~amd64
+virtual/ruby-ssl ~amd64
+virtual/rubygems ~amd64
