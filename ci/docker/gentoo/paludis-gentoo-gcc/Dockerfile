@@ -10,8 +10,8 @@ COPY ./config/package.accept_keywords /etc/portage/package.accept_keywords/keywo
 COPY ./config/sets/paludis-deps /etc/portage/sets/
 COPY ./config/profile/use.stable.mask /etc/portage/profile/
 
-RUN emerge --update --newuse --deep -v @world \
-    && emerge --update --newuse --deep -v @paludis-deps \
+RUN emerge --getbinpkg --update --newuse --deep -v @world \
+    && emerge --getbinpkg --update --newuse --deep -v @paludis-deps \
     && rm -rf /var/db/repos/*
 
 # Unprivileged user
