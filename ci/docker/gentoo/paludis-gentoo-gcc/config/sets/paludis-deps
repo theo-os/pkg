@@ -14,4 +14,5 @@ app-arch/libarchive
 
 dev-db/sqlite:3
 
+dev-build/cmake
 dev-build/ninja
