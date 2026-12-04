@@ -1,4 +1,5 @@
-FROM gentoo/portage:latest as portage
+# Only published for amd64, but only its tree is used
+FROM --platform=linux/amd64 gentoo/portage:latest AS portage
 FROM gentoo/stage3:latest
 
 # copy the entire portage volume in
