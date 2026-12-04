@@ -1,14 +1,26 @@
-FROM exherbo/exherbo-x86_64-pc-linux-gnu-gcc-base:latest
+# The Exherbo triplet and generic CFLAGS of the image's architecture; build.sh
+# sets them for the architecture it runs on
+ARG HOST=x86_64-pc-linux-gnu
+FROM exherbo/exherbo-${HOST}-gcc-base:latest
 MAINTAINER Heiko Becker <heirecka@exherbo.org>
 
+ARG HOST
+ARG CFLAGS="-march=x86-64 -mtune=generic -O2 -pipe"
+
 # Build generic binaries
-COPY ./config/bashrc /etc/paludis/bashrc
+RUN host_var=$(echo "${HOST}" | tr - _) \
+    && printf '%s\n' \
+        "CHOST=\"${HOST}\"" \
+        "${host_var}_CFLAGS=\"${CFLAGS}\"" \
+        "${host_var}_CXXFLAGS=\"${CFLAGS}\"" \
+        > /etc/paludis/bashrc
 
 # Switch to option.conf.d layout
 RUN rm /etc/paludis/options.conf \
     && mkdir /etc/paludis/options.conf.d
 
 COPY ./config/options/* /etc/paludis/options.conf.d/
+RUN echo "*/* TARGETS: ${HOST}" > /etc/paludis/options.conf.d/01_target.conf
 
 ARG BUILD_JOBS=4
 RUN echo "*/* BUILD_OPTIONS: jobs=${BUILD_JOBS}" > /etc/paludis/options.conf.d/00_build_options.conf

@@ -17,10 +17,28 @@ else
     exit 1
 fi
 
+# Exherbo's triplet and generic CFLAGS for this architecture, as its stages use
+case $(uname -m) in
+    x86_64)
+        HOST=x86_64-pc-linux-gnu
+        CFLAGS="-march=x86-64 -mtune=generic -O2 -pipe"
+        ;;
+    aarch64)
+        HOST=aarch64-unknown-linux-gnueabi
+        CFLAGS="-march=armv8-a -O2 -pipe"
+        ;;
+    *)
+        echo "Unsupported architecture $(uname -m)" >&2
+        exit 1
+        ;;
+esac
+
 docker build \
     --no-cache \
     --rm \
     --pull \
+    --build-arg HOST="${HOST}" \
+    --build-arg CFLAGS="${CFLAGS}" \
     --build-arg DEPENDENCY_VERSIONS="${DEPENDENCY_VERSIONS}" \
     --build-arg PYTHON_ABI="${PYTHON_ABI}" \
     ${RUNNER_BUILD_JOBS:+--build-arg BUILD_JOBS="${RUNNER_BUILD_JOBS}"} \
