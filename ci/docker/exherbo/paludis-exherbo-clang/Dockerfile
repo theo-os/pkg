@@ -51,7 +51,11 @@ RUN if ! chgrp tty /dev/tty 2>/dev/null; then \
             --permit-downgrade "*/*" \
             --recommendations ignore \
             --suggestions ignore \
-            paludis-deps
+            paludis-deps \
+    && for spec in $(sed -n 's/^\* //p' /etc/paludis/sets/paludis-deps.conf); do \
+        [ -n "$(cave print-ids --matching "${spec}::installed")" ] \
+            || { echo "${spec} isn't installed" >&2; exit 1; }; \
+    done
 RUN eclectic c++ set clang \
     && eclectic cc set clang \
     && eclectic cpp set clang
