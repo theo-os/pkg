@@ -1,5 +1,6 @@
 stages:
   - docker-images
+  - docker-manifests
   - clang-tidy
   - build
 
@@ -8,24 +9,35 @@ variables:
   # fork can set this, with DOCKER_USER and DOCKER_PASSWORD, in its CI/CD
   # variables to build and test with its own images.
   IMAGE_PREFIX: paludis
+  # The architecture whose images a schedule or web pipeline builds, so that
+  # each one can have its own schedule: x86_64 or aarch64
+  IMAGE_ARCH: x86_64
 
-.dockerimage-template: &dockerimage-template
-  stage: docker-images
+.docker-template: &docker-template
   image: exherbo/exherbo_did
-  tags:
-    - did
-    - x86_64
   only:
     refs:
       - schedules
       - web
-  script:
-    - cd ci/docker/${DISTRIBUTION}/paludis-${DISTRIBUTION}-${COMPILER}
+  before_script:
     - dockerd >/dev/null 2>&1 &
     - printf "%s" "${DOCKER_PASSWORD}" | docker login -u "${DOCKER_USER}" --password-stdin
+
+# Each image is built per architecture, as IMAGE:VERSION-ARCH, and
+# docker-manifests then points IMAGE:VERSION at all of them, so a job can pull
+# IMAGE:VERSION on any of these architectures.
+.dockerimage-template: &dockerimage-template
+  <<: *docker-template
+  stage: docker-images
+  tags:
+    - did
+    - ${IMAGE_ARCH}
+  script:
+    - test "$(uname -m)" = "${IMAGE_ARCH}"
+    - cd ci/docker/${DISTRIBUTION}/paludis-${DISTRIBUTION}-${COMPILER}
     - ./build.sh ${VERSION}
-    - docker tag paludis/${DISTRIBUTION}-${COMPILER}:${VERSION} ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}
-    - docker push ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}
+    - docker tag paludis/${DISTRIBUTION}-${COMPILER}:${VERSION} ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}-${IMAGE_ARCH}
+    - docker push ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}-${IMAGE_ARCH}
 
 .build-script: &build-script
   - mkdir -pv build-obj && cd build-obj
@@ -68,6 +80,22 @@ docker-images:gentoo-gcc:
     COMPILER: "gcc"
     VERSION: "latest"
   <<: *dockerimage-template
+
+docker-manifests:
+  <<: *docker-template
+  stage: docker-manifests
+  tags:
+    - did
+    - ${IMAGE_ARCH}
+  # Publish whichever architectures have built, so one that failed keeps its
+  # previous image
+  when: always
+  script:
+    - ci/docker/push-manifests.sh "x86_64 aarch64"
+        ${IMAGE_PREFIX}/exherbo-gcc:latest
+        ${IMAGE_PREFIX}/exherbo-gcc:next
+        ${IMAGE_PREFIX}/exherbo-clang:latest
+        ${IMAGE_PREFIX}/gentoo-gcc:latest
 
 Exherbo GCC:
   variables:
