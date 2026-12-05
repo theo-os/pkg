@@ -40,6 +40,9 @@ else
     exit 1
 fi
 
+# The triplet the image's toolchain and Exherbo's /usr/${HOST} use
+HOST=$(${CC} -dumpmachine)
+
 CXXFLAGS="${CXXFLAGS} -Werror"
 
 if [[ ${BUILD_TYPE} == "release" ]]; then
@@ -66,16 +69,16 @@ cmake \
     -DCMAKE_C_FLAGS:STRING="${CFLAGS}" \
     -DCMAKE_CXX_FLAGS:STRING="${CXXFLAGS}" \
     -DCMAKE_EXE_LINKER_FLAGS:STRING="${LDFLAGS}" \
-    -DCMAKE_AR:PATH=x86_64-pc-linux-gnu-ar \
-    -DCMAKE_RANLIB:PATH=x86_64-pc-linux-gnu-ranlib \
-    -DCMAKE_NM:PATH=x86_64-pc-linux-gnu-nm \
+    -DCMAKE_AR:PATH=${HOST}-ar \
+    -DCMAKE_RANLIB:PATH=${HOST}-ranlib \
+    -DCMAKE_NM:PATH=${HOST}-nm \
     -DCMAKE_C_COMPILER:PATH=${CC} \
     -DCMAKE_CXX_COMPILER:PATH=${CXX} \
-    -DCMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES:PATH='/usr/x86_64-pc-linux-gnu/include;/usr/host/include' \
-    -DCMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES:PATH='/usr/x86_64-pc-linux-gnu/include;/usr/host/include' \
-    -DCMAKE_INSTALL_PREFIX:PATH=/usr/x86_64-pc-linux-gnu \
-    -DCMAKE_FIND_ROOT_PATH:PATH=/usr/x86_64-pc-linux-gnu \
-    -DCMAKE_SYSTEM_PREFIX_PATH:PATH=/usr/x86_64-pc-linux-gnu \
+    -DCMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES:PATH="/usr/${HOST}/include;/usr/host/include" \
+    -DCMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES:PATH="/usr/${HOST}/include;/usr/host/include" \
+    -DCMAKE_INSTALL_PREFIX:PATH=/usr/${HOST} \
+    -DCMAKE_FIND_ROOT_PATH:PATH=/usr/${HOST} \
+    -DCMAKE_SYSTEM_PREFIX_PATH:PATH=/usr/${HOST} \
     -DCMAKE_INSTALL_LIBDIR:STRING=lib \
     -DCMAKE_INSTALL_DATAROOTDIR:PATH=/usr/share/ \
     -DCMAKE_INSTALL_SYSCONFDIR:PATH=/etc \
