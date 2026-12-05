@@ -105,7 +105,8 @@ _cave()
     _call_function ret _cave_cmd_${cmd}
     return ret
   else
-    if [[ ${words[CURRENT-1]} == --* ]]; then
+    # after a global option that takes a value, only its values
+    if [[ ${words[CURRENT-1]} == (-E|--environment|-L|--log-level|-c|--colour) ]]; then
       _arguments -s : \
         ${_cave_arguments}
     else
