@@ -44,12 +44,13 @@ variables:
   - PYTHON_VERSION=${PYTHON_VERSION} ../ci/configure-paludis.sh .. ${DISTRIBUTION} ${COMPILER}
   - ninja -j$(nproc) all
 
+# The images are multi-arch, so any runner that takes untagged jobs can
+# run these; the uname -m line shows which architecture a job ran on.
 .build-template: &build-template
   stage: build
   image: ${IMAGE_PREFIX}/${DISTRIBUTION}-${COMPILER}:${VERSION}
-  tags:
-    - x86_64
   script:
+    - uname -m
     - *build-script
     - ctest -V
 
@@ -134,6 +135,10 @@ Gentoo GCC:
 clang-tidy:
   stage: clang-tidy
   extends: .build-template
+  # Plain char is signed on x86_64, so bugprone-signed-char-misuse finds more
+  # there; keep the results from depending on the runner
+  tags:
+    - x86_64
   variables:
     DISTRIBUTION: "exherbo"
     COMPILER: "clang"
