@@ -8,7 +8,7 @@
 _cave()
 {
   local -a _cave_arguments _cave_commands
-  local cmd
+  local cmd i ret
 
   _cave_arguments=(
     '(-E --environment)'{-E,--environment}'[Environment specification]:environment specification: '
@@ -88,7 +88,8 @@ _cave()
     "verify:Verify that an installed package\'s files haven\'t changed"
   )
 
-  for (( i=1; i <= ${CURRENT}; i++ )); do
+  # not the word being completed, which may be the start of a longer name
+  for (( i=1; i < CURRENT; i++ )); do
     cmd=${_cave_commands[(r)${words[${i}]}:*]%%:*}
     (( ${#cmd} )) && break
   done
