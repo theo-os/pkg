@@ -107,11 +107,11 @@ _cave()
   else
     # after a global option that takes a value, only its values
     if [[ ${words[CURRENT-1]} == (-E|--environment|-L|--log-level|-c|--colour) ]]; then
-      _arguments -s : \
+      _arguments -s -M 'r:|=*' : \
         ${_cave_arguments}
     else
       _describe -t commands 'cave command' _cave_commands
-      _arguments -s : \
+      _arguments -s -M 'r:|=*' : \
         ${_cave_arguments}
     fi
   fi
@@ -121,7 +121,7 @@ _cave()
 (( ${+functions[_cave_cmd_config]} )) ||
 _cave_cmd_config()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' && return 0
 }
@@ -129,7 +129,7 @@ _cave_cmd_config()
 (( ${+functions[_cave_cmd_contents]} )) ||
 _cave_cmd_contents()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' && return 0
 }
@@ -137,7 +137,7 @@ _cave_cmd_contents()
 (( ${+functions[_cave_cmd_digest]} )) ||
 _cave_cmd_digest()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' \
     ':repository:_cave_repositories' && return 0
@@ -147,7 +147,7 @@ _cave_cmd_digest()
 (( ${+functions[_cave_cmd_display-resolution]} )) ||
 _cave_cmd_display-resolution()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--show-option-descriptions[Whether to display descriptions for package options]:Which:((none new changed all))' \
     '--show-descriptions[Whether to display package descriptions]:When:((none new all))' \
@@ -158,14 +158,14 @@ _cave_cmd_display-resolution()
 (( ${+functions[_cave_cmd_dump-cave-formats-conf]} )) ||
 _cave_cmd_dump-cave-formats-conf()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]'
 }
 
 (( ${+functions[_cave_cmd_executables]} )) ||
 _cave_cmd_executables()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' && return 0
 }
@@ -173,7 +173,7 @@ _cave_cmd_executables()
 (( ${+functions[_cave_cmd_execute-resolution]} )) ||
 _cave_cmd_execute-resolution()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--pretend[Only carry out the pretend action]' \
     '--set[Our target is a set rather than package specs]' \
@@ -201,7 +201,7 @@ _cave_cmd_execute-resolution()
 (( ${+functions[_cave_cmd_generate-metadata]} )) ||
 _cave_cmd_generate-metadata()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec:_cave_packages'
 }
@@ -221,7 +221,7 @@ _cave_match_arguments=(
 (( ${+functions[_cave_cmd_find-candidates]} )) ||
 _cave_cmd_find-candidates()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     ${_cave_match_arguments[@]} \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     '(--visible -v --no-visible +v)'{--visible,-v,--no-visible,+v}'[Search only in visible (not masked) versions of packages]' \
@@ -233,7 +233,7 @@ _cave_cmd_find-candidates()
 (( ${+functions[_cave_cmd_fix-cache]} )) ||
 _cave_cmd_fix-cache()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--repository,-r}'[Select the repository with the specified name]:repository name:_cave_repositories' \
     '(--installable -i --no-installable +i)'{--installable,-i,--no-installable,+i}'[Select all installable repositories]' \
@@ -244,7 +244,7 @@ _cave_cmd_fix-cache()
 _cave_cmd_fix-linkage()
 {
   _cave_resolve_passthrough && return
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--execute -x --no-execute +x)'{--execute,-x,--no-execute,+x}'[Execute the suggested actions]' \
     '*'{--library,-l}'[Only rebuild packages linked against this library, even if it exists]:Library: ' \
@@ -254,7 +254,7 @@ _cave_cmd_fix-linkage()
 (( ${+functions[_cave_cmd_graph-jobs]} )) ||
 _cave_cmd_graph-jobs()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--graph-jobs-basename[Specify the basename (filename without extension) to be used when creating job graphs]:file:_files' \
     '--graph-jobs-format[Specifies the desired output format for the Graphviz graph]:format: ' \
@@ -272,7 +272,7 @@ _cave_cmd_graph-jobs()
 (( ${+functions[_cave_cmd_has-version]} )) ||
 _cave_cmd_has-version()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' && return 0
 }
@@ -280,7 +280,7 @@ _cave_cmd_has-version()
 (( ${+functions[_cave_cmd_help]} )) ||
 _cave_cmd_help()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--all -a)'{--all,-a}'[Print all available commands to standard output]' \
     '*::arg:->cave_commands' && return
@@ -296,7 +296,7 @@ _cave_cmd_help()
 _cave_cmd_import()
 {
   _cave_resolve_passthrough && return
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--execute -x --no-execute +x)'{--execute,-x,--no-execute,+x}'[Execute the suggested actions]' \
     '(--location -l)'{--location,-l}'[Specify the directory containing the image to install]:directory:_directories' \
@@ -316,7 +316,7 @@ _cave_cmd_import()
 (( ${+functions[_cave_cmd_info]} )) ||
 _cave_cmd_info()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*:package depspec:_cave_packages' && return 0
 }
@@ -324,7 +324,7 @@ _cave_cmd_info()
 (( ${+functions[_cave_cmd_manage-search-index]} )) ||
 _cave_cmd_manage-search-index()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--create -c --no-create +c)'{--create,-c,--no-create,+c}'[Create a new search index. The existing search index is removed if it already exists]' \
     ':index file:_files'
@@ -333,7 +333,7 @@ _cave_cmd_manage-search-index()
 (( ${+functions[_cave_cmd_match]} )) ||
 _cave_cmd_match()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     ${_cave_match_arguments[@]} \
     ':package depspec:_cave_packages' \
     '*:pattern: ' && return 0
@@ -342,7 +342,7 @@ _cave_cmd_match()
 (( ${+functions[_cave_cmd_mirror]} )) ||
 _cave_cmd_mirror()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--matching,-m}'[Consider only IDs matching this spec]:Spec:_cave_packages'
 }
@@ -350,7 +350,7 @@ _cave_cmd_mirror()
 (( ${+functions[_cave_cmd_owner]} )) ||
 _cave_cmd_owner()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--type -t)'{--type,-t+}'[Which type of match algorithm to use]:match algorithm: _cave_enum "match algorithm" auto\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
                                                                                                                a\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
@@ -368,7 +368,7 @@ _cave_cmd_owner()
 (( ${+functions[_cave_cmd_perform]} )) ||
 _cave_cmd_perform()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--if-supported --no-if-supported)'{--if-supported,--no-if-supported}'[If the action is not supported, exit silently with success rather than erroring]' \
     '(--hooks --no-hooks)'{--hooks,--no-hooks}'[Also execute the appropriate hooks for the action]' \
@@ -400,11 +400,11 @@ _cave_cmd_perform()
 
         case ${line[1]} in
           config|info)
-            _arguments -s : \
+            _arguments -s -M 'r:|=*' : \
               '*:package depspec:_cave_packages' && ret=0
             ;;
           fetch|pretend-fetch)
-            _arguments -s : \
+            _arguments -s -M 'r:|=*' : \
               '(--exclude-unmirrorable --no-exclude-unmirrorable)'{--exclude-unmirrorable,--no-exclude-unmirrorable}'[Do not include unmirrorable components]' \
               '(--fetch-unneeded --no-fetch-unneeded)'{--fetch-unneeded,--no-fetch-unneeded}'[Also fetch components that aren'\''t needed]' \
               '(--ignore-unfetched --no-ignore-unfetched)'{--ignore-unfetched,--no-ignore-unfetched}'[Do not fetch any component that has not already been downloaded]' \
@@ -413,7 +413,7 @@ _cave_cmd_perform()
               ':package depspec:_cave_packages' && ret=0
             ;;
           install|pretend)
-            _arguments -s : \
+            _arguments -s -M 'r:|=*' : \
               '--destination[Repository to which the install should take place]:repository name:_cave_repositories' \
               '*--replacing[Spec uniquely identifying the ID to be replaced as part of the install]:package spec:_cave_packages' \
               '*--skip-phase[Skip the named phases]:phase:((fetch_extra killold init setup unpack prepare configure compile test test_expensive install strip preinst merge prerm postrm postinst tidyup))' \
@@ -422,7 +422,7 @@ _cave_cmd_perform()
               ':package depspec:_cave_packages' && ret=0
             ;;
           uninstall)
-            _arguments -s : \
+            _arguments -s -M 'r:|=*' : \
               '*--config-protect[Specify additional items to include in the config protection list]:file:_files' \
               ':package depspec:_cave_packages' && ret=0
             ;;
@@ -434,7 +434,7 @@ _cave_cmd_perform()
 (( ${+functions[_cave_cmd_print-best-version]} )) ||
 _cave_cmd_print-best-version()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--format -f)'{--format,-f+}'[Select the output format]:Format: _cave_enum Format full f spec s name n version v name-version V' \
     ':package depspec:_cave_packages' && return 0
@@ -443,7 +443,7 @@ _cave_cmd_print-best-version()
 (( ${+functions[_cave_cmd_print-categories]} )) ||
 _cave_cmd_print-categories()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*--containing[Show only categories containing this package name]:package name: ' \
     '*--repository[Show only categories in this repository]:repository name:_cave_repositories'
@@ -452,7 +452,7 @@ _cave_cmd_print-categories()
 (( ${+functions[_cave_cmd_print-checksum]} )) ||
 _cave_cmd_print-checksum()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--file -f --stdin -s --text -t)'{--stdin,-s}'[Calculate the checksum of standard input]' \
     '(--file -f --stdin -s --text -t)'{--file,-f}'[Calculate the checksum of the contents of the specified file]:file:_files' \
@@ -463,14 +463,14 @@ _cave_cmd_print-checksum()
 (( ${+functions[_cave_cmd_print-checksum-algorithms]} )) ||
 _cave_cmd_print-checksum-algorithms()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]'
 }
 
 (( ${+functions[_cave_cmd_print-commands]} )) ||
 _cave_cmd_print-commands()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--all -a)'{--all,-a}'[Print all available commands]'
 }
@@ -478,7 +478,7 @@ _cave_cmd_print-commands()
 (( ${+functions[_cave_cmd_print-dependent-ids]} )) ||
 _cave_cmd_print-dependent-ids()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--format -f)'{--format,-f}'[Select the output format]:output format: ' \
     ':package depspec:_cave_packages' && return 0
@@ -487,7 +487,7 @@ _cave_cmd_print-dependent-ids()
 (( ${+functions[_cave_cmd_print-environment-metadata]} )) ||
 _cave_cmd_print-environment-metadata()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*--raw-name[Show only keys with this raw name]:raw name: ' \
     '*--human-name[Show only keys with this human name]:human name: ' \
@@ -502,7 +502,7 @@ _cave_print_id_arguments=(
 (( ${+functions[_cave_cmd_print-id-actions]} )) ||
 _cave_cmd_print-id-actions()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     ':package depspec:_cave_packages' && return 0
@@ -511,7 +511,7 @@ _cave_cmd_print-id-actions()
 (( ${+functions[_cave_cmd_print-id-contents]} )) ||
 _cave_cmd_print-id-contents()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     '--format[Select the output format]:format: ' \
@@ -531,7 +531,7 @@ _cave_cmd_print-id-contents()
 (( ${+functions[_cave_cmd_print-id-environment-variable]} )) ||
 _cave_cmd_print-id-environment-variable()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     '*--variable-name[Show this environment variable]:environment variable: ' \
@@ -542,7 +542,7 @@ _cave_cmd_print-id-environment-variable()
 (( ${+functions[_cave_cmd_print-id-executables]} )) ||
 _cave_cmd_print-id-executables()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     ':package depspec:_cave_packages' && return 0
@@ -551,7 +551,7 @@ _cave_cmd_print-id-executables()
 (( ${+functions[_cave_cmd_print-id-masks]} )) ||
 _cave_cmd_print-id-masks()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     '(--overridden --no-overridden)'{--overridden,--no-overridden}'[Show overridden masks]' \
@@ -563,7 +563,7 @@ _cave_cmd_print-id-masks()
 (( ${+functions[_cave_cmd_print-id-metadata]} )) ||
 _cave_cmd_print-id-metadata()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     '*--raw-name[Show only keys with this raw name]:raw name: ' \
@@ -575,7 +575,7 @@ _cave_cmd_print-id-metadata()
 (( ${+functions[_cave_cmd_print-id-size]} )) ||
 _cave_cmd_print-id-size()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_print_id_arguments[@]} \
     ':package depspec:_cave_packages' && return 0
@@ -584,7 +584,7 @@ _cave_cmd_print-id-size()
 (( ${+functions[_cave_cmd_print-ids]} )) ||
 _cave_cmd_print-ids()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--matching,-m}'[Show only IDs matching this spec]:package spec:_cave_packages' \
     '*'{--supporting,-s}'[Show only IDs supporting this action]:supporting action:((install uninstall pretend config fetch pretend-fetch info))' \
@@ -595,7 +595,7 @@ _cave_cmd_print-ids()
 (( ${+functions[_cave_cmd_print-owners]} )) ||
 _cave_cmd_print-owners()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--type -t)'{--type,-t}'[Which type of match algorithm to use]:match algorithm:((auto\:"If pattern starts with a \/, full; if it contains a \/, partial; otherwise, basename"
                                                                                 basename\:"Basename match"
@@ -609,7 +609,7 @@ _cave_cmd_print-owners()
 (( ${+functions[_cave_cmd_print-packages]} )) ||
 _cave_cmd_print-packages()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--repository,-r}'[Show only names in the specified repository]:repository name:_cave_repositories' \
     '*'{--category,-c}'[Show only names in the specified category]:category name:_cave_categories'
@@ -618,7 +618,7 @@ _cave_cmd_print-packages()
 (( ${+functions[_cave_cmd_print-repositories]} )) ||
 _cave_cmd_print-repositories()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*--format[Show only repositories of a specific format]:repository format:_cave_repository_formats'
 }
@@ -626,14 +626,14 @@ _cave_cmd_print-repositories()
 (( ${+functions[_cave_cmd_print-repository-formats]} )) ||
 _cave_cmd_print-repository-formats()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]'
 }
 
 (( ${+functions[_cave_cmd_print-repository-metadata]} )) ||
 _cave_cmd_print-repository-metadata()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*--raw-name[Show only keys with this raw name]:raw name: ' \
     '*--human-name[Show only keys with this human name]:human name: ' \
@@ -644,7 +644,7 @@ _cave_cmd_print-repository-metadata()
 (( ${+functions[_cave_cmd_print-resolution-required-confirmations]} )) ||
 _cave_cmd_print-resolution-required-confirmations()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*--unpackaged-repository-params[Specifies the parameters used to construct an unpackaged repository]:Params: '
 }
@@ -652,7 +652,7 @@ _cave_cmd_print-resolution-required-confirmations()
 (( ${+functions[_cave_cmd_print-set]} )) ||
 _cave_cmd_print-set()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--expand -x --no-expand +x)'{--expand,-x,--no-expand,+x}'[Expand set contents recursively]' \
     ':set:_cave_sets' && return 0
@@ -661,14 +661,14 @@ _cave_cmd_print-set()
 (( ${+functions[_cave_cmd_print-sets]} )) ||
 _cave_cmd_print-sets()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]'
 }
 
 (( ${+functions[_cave_cmd_print-spec]} )) ||
 _cave_cmd_print-spec()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--package[Specify the cat/pkg requirement]:category-package name: ' \
     '--slot[Specify the slot requirement]:slot: ' \
@@ -688,14 +688,14 @@ _cave_cmd_print-spec()
 (( ${+functions[_cave_cmd_print-sync-protocols]} )) ||
 _cave_cmd_print-sync-protocols()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]'
 }
 
 (( ${+functions[_cave_cmd_print-unmanaged-files]} )) ||
 _cave_cmd_print-unmanaged-files()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h --root -r )'{--help,-h}'[Display help messsage]' \
     '*'{--root,-r}'[Search under the specified root]:root:_directories' && return 0
 }
@@ -703,7 +703,7 @@ _cave_cmd_print-unmanaged-files()
 (( ${+functions[_cave_cmd_print-unused-distfiles]} )) ||
 _cave_cmd_print-unused-distfiles()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '*'{--include,-i}'[Treat all distfiles from IDs in the specified repository as used]:repository:_cave_repositories'
 }
@@ -711,7 +711,7 @@ _cave_cmd_print-unused-distfiles()
 (( ${+functions[_cave_cmd_report]} )) ||
 _cave_cmd_report()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]'
 }
 
@@ -798,7 +798,7 @@ _cave_resolve_arguments=(
 (( ${+functions[_cave_cmd_purge]} )) ||
 _cave_cmd_purge()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ${_cave_resolve_arguments[@]}
 }
@@ -806,7 +806,7 @@ _cave_cmd_purge()
 (( ${+functions[_cave_cmd_resolve]} )) ||
 _cave_cmd_resolve()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     ${_cave_resolve_arguments[@]} \
     '*:package depspec or set:_cave_packages_or_sets' && return 0
 }
@@ -814,7 +814,7 @@ _cave_cmd_resolve()
 (( ${+functions[_cave_cmd_resume]} )) ||
 _cave_cmd_resume()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--retry-failed -r --no-retry-failed +r)'{--retry-failed,-r,--no-retry-failed,+r}'[Retry any job that has already failed]' \
     '(--retry-skipped -R --no-retry-skipped +R)'{--retry-skipped,-R,--no-retry-skipped,+R}'[Retry any job that has already been skipped]' \
@@ -839,7 +839,7 @@ _cave_cmd_resume()
 (( ${+functions[_cave_cmd_search]} )) ||
 _cave_cmd_search()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     ${_cave_match_arguments[@]} \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     '(--visible -v --no-visible +v)'{--visible,-v,--no-visible,+v}'[Search only in visible (not masked) versions of packages]' \
@@ -850,7 +850,7 @@ _cave_cmd_search()
 (( ${+functions[_cave_cmd_show]} )) ||
 _cave_cmd_show()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--type -t)'{--type,-t+}'[Specify the type of the specified objects]:object type: _cave_enum "object type" auto a repository r set s wildcard w package p' \
     '(--no-keys -n --no-no-keys +n)'{--no-keys,-n,--no-no-keys,+n}'[Do not show any metadata keys]' \
@@ -871,7 +871,7 @@ _cave_cmd_show()
 (( ${+functions[_cave_cmd_size]} )) ||
 _cave_cmd_size()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' && return 0
 }
@@ -879,7 +879,7 @@ _cave_cmd_size()
 (( ${+functions[_cave_cmd_sync]} )) ||
 _cave_cmd_sync()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '--sequential[Only perform one sync at a time]' \
     '(--source -s)'{--source,-s}'[Use the specified source for syncing]:Source: ' \
@@ -890,7 +890,7 @@ _cave_cmd_sync()
 (( ${+functions[_cave_cmd_sync-protocol-options]} )) ||
 _cave_cmd_sync-protocol-options()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':sync protocol:_cave_protocols' && return 0
 }
@@ -898,7 +898,7 @@ _cave_cmd_sync-protocol-options()
 (( ${+functions[_cave_cmd_uninstall]} )) ||
 _cave_cmd_uninstall()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--all-versions -a --no-all-versions +a)'{--all-versions,-a,--no-all-versions,+a}'[Search in every version of packages]' \
     ${_cave_resolve_arguments[@]} \
@@ -908,7 +908,7 @@ _cave_cmd_uninstall()
 (( ${+functions[_cave_cmd_update-world]} )) ||
 _cave_cmd_update-world()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     '(--verbose --no-verbose)'{--verbose,--no-verbose}'[Produce verbose output]' \
     '(--remove -r --no-remove +r)'{--remove,-r,--no-remove,+r}'[Remove the specified items]' \
@@ -920,7 +920,7 @@ _cave_cmd_update-world()
 (( ${+functions[_cave_cmd_verify]} )) ||
 _cave_cmd_verify()
 {
-  _arguments -s : \
+  _arguments -s -M 'r:|=*' : \
     '(--help -h)'{--help,-h}'[Display help messsage]' \
     ':package depspec:_cave_packages' && return 0
 }
@@ -1180,7 +1180,7 @@ _cave_resolve_passthrough() {
   # keep the '--' as words[1], where _arguments expects the command name
   shift $(( i - 1 )) words
   (( CURRENT -= i - 1 ))
-  _arguments -s : ${_cave_resolve_arguments[@]}
+  _arguments -s -M 'r:|=*' : ${_cave_resolve_arguments[@]}
 }
 
 # Completes an enum option's value: _cave_enum <description> <value[:desc]>...
