@@ -214,3 +214,5 @@ tags
 /doc/toplinks.html.part
 /hooks/eselect_env_update.bash
 /image
+/build
+.cache/
