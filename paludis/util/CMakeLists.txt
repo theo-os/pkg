@@ -180,6 +180,7 @@ install(FILES
           "${CMAKE_CURRENT_SOURCE_DIR}/digest_registry.hh"
           "${CMAKE_CURRENT_SOURCE_DIR}/discard_output_stream.hh"
           "${CMAKE_CURRENT_SOURCE_DIR}/elf.hh"
+          "${CMAKE_CURRENT_SOURCE_DIR}/elf_compat.hh"
           "${CMAKE_CURRENT_SOURCE_DIR}/elf_dynamic_section.hh"
           "${CMAKE_CURRENT_SOURCE_DIR}/elf_relocation_section.hh"
           "${CMAKE_CURRENT_SOURCE_DIR}/elf_sections.hh"

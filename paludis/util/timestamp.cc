@@ -84,7 +84,9 @@ Timestamp::as_timespec() const
 struct timeval
 Timestamp::as_timeval() const
 {
-    struct timeval result = { _s, _ns / 1000 };
+    struct timeval result;
+    result.tv_sec = _s;
+    result.tv_usec = static_cast<decltype(result.tv_usec)>(_ns / 1000);
     return result;
 }
 

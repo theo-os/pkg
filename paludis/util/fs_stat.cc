@@ -146,7 +146,11 @@ FSStat::ctim() const
         throw FSError("Filesystem entry '" + stringify(_imp->path) + "' does not exist");
     }
 
+#if defined(__APPLE__)
+    return Timestamp(_imp->st.st_ctimespec);
+#else
     return Timestamp(_imp->st.st_ctim);
+#endif
 }
 
 Timestamp
@@ -158,7 +162,11 @@ FSStat::mtim() const
         throw FSError("Filesystem entry '" + stringify(_imp->path) + "' does not exist");
     }
 
+#if defined(__APPLE__)
+    return Timestamp(_imp->st.st_mtimespec);
+#else
     return Timestamp(_imp->st.st_mtim);
+#endif
 }
 
 mode_t

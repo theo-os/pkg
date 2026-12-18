@@ -52,6 +52,11 @@ TEST(KernelVersion, Works)
 #if defined(__linux__) || defined(__FreeBSD__)
     EXPECT_TRUE(isdigit(kernel_version().at(0)));
     EXPECT_TRUE('.' == kernel_version().at(1));
+#elif defined(__APPLE__)
+    // Darwin's release is major.minor.patch, with a major that may have more
+    // than one digit (e.g. 24.6.0), so only check the leading digit and dot.
+    EXPECT_TRUE(isdigit(kernel_version().at(0)));
+    EXPECT_TRUE(std::string::npos != kernel_version().find('.'));
 #else
 #  error You need to write a sanity test for kernel_version() for your platform.
 #endif

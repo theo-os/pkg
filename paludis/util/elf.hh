@@ -28,7 +28,7 @@
 #include <paludis/util/wrapped_forward_iterator-fwd.hh>
 #include <iosfwd>
 
-#include <elf.h>
+#include <paludis/util/elf_compat.hh>
 
 namespace paludis
 {

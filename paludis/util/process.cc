@@ -52,6 +52,10 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#if defined(__APPLE__)
+extern char ** environ;
+#endif
+
 using namespace paludis;
 
 ProcessError::ProcessError(const std::string & s) noexcept :
@@ -429,12 +433,88 @@ ProcessCommand::exec_prepare()
     if (0 != getpwuid_r_s(_imp->setuid, buffer, pwd, result) || result == nullptr)
         throw ProcessError("getpwuid_r() failed");
 
+#if defined(__APPLE__)
+    {
+        // Darwin's getgrouplist takes an int array of gids, and the base gid as an int.
+        int groups[NGROUPS_MAX];
+        int group_count(NGROUPS_MAX);
+        if (getgrouplist(pwd.pw_name, static_cast<int>(_imp->setgid), groups, &group_count) < 0)
+            throw ProcessError("getgrouplist() failed");
+        _imp->group_count = group_count;
+        for (int i = 0; i < group_count; ++i)
+            _imp->groups[i] = groups[i];
+    }
+#else
     if (getgrouplist(pwd.pw_name, _imp->setgid, _imp->groups, &_imp->group_count) < 0)
         throw ProcessError("getgrouplist() failed");
+#endif
 }
 
 namespace
 {
+#if defined(__APPLE__)
+    /*
+     * Darwin has no execvpe(3). Search PATH from the environment we are about
+     * to install, using only stack storage since we may be in the child after
+     * fork.
+     */
+    int
+    execvpe_compat(const char * file, char * const argv[], char * const envp[])
+    {
+        if (! file || ! *file)
+        {
+            errno = ENOENT;
+            return -1;
+        }
+
+        if (std::strchr(file, '/'))
+            return ::execve(file, argv, envp);
+
+        const char * path = nullptr;
+        for (char * const * e = envp ; e && *e ; ++e)
+            if (0 == std::strncmp(*e, "PATH=", 5))
+            {
+                path = *e + 5;
+                break;
+            }
+        if (! path)
+            path = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+
+        char buffer[4096];
+        int saved_errno = ENOENT;
+        for (const char * start = path ; ; )
+        {
+            const char * end = std::strchr(start, ':');
+            size_t dir_len = end ? static_cast<size_t>(end - start) : std::strlen(start);
+            size_t file_len = std::strlen(file);
+            if (dir_len + 1 + file_len + 1 <= sizeof(buffer))
+            {
+                if (dir_len > 0)
+                {
+                    std::memcpy(buffer, start, dir_len);
+                    buffer[dir_len] = '/';
+                    std::memcpy(buffer + dir_len + 1, file, file_len + 1);
+                }
+                else
+                    std::memcpy(buffer, file, file_len + 1);
+
+                ::execve(buffer, argv, envp);
+                if (errno == EACCES)
+                    saved_errno = EACCES;
+            }
+
+            if (! end)
+                break;
+            start = end + 1;
+        }
+
+        errno = saved_errno;
+        return -1;
+    }
+#else
+#  define execvpe_compat execvpe
+#endif
+
     PALUDIS_ATTRIBUTE((noreturn))
     void
     send_error(int err_fd, const ExecError & e)
@@ -477,7 +557,7 @@ ProcessCommand::exec(int err_fd)
     }
     else
     {
-        if (execvpe(_imp->argv_ptrs[0], const_cast<char *const *>(_imp->argv_ptrs.data()), const_cast<char *const *>(_imp->env_ptrs.data())) < 0)
+        if (execvpe_compat(_imp->argv_ptrs[0], const_cast<char *const *>(_imp->argv_ptrs.data()), const_cast<char *const *>(_imp->env_ptrs.data())) < 0)
             send_error(err_fd, ExecError(ExecError::EXECVPE_FAILED, errno));
     }
 

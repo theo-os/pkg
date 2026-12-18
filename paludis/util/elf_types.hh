@@ -21,7 +21,7 @@
 #ifndef PALUDIS_GUARD_PALUDIS_UTIL_ELF_TYPES_HH
 #define PALUDIS_GUARD_PALUDIS_UTIL_ELF_TYPES_HH 1
 
-#include <elf.h>
+#include <paludis/util/elf_compat.hh>
 
 namespace paludis
 {

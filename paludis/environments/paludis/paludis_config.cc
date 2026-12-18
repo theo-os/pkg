@@ -496,7 +496,17 @@ PaludisConfig::PaludisConfig(PaludisEnvironment * const e, const std::string & s
             ::gid_t gids[100];
 
             int g(100);
-            if ((g = ::getgrouplist(reduced_username().c_str(), reduced_gid(), gids, &g)) != -1)
+#if defined(__APPLE__)
+            int darwin_gids[100];
+            int darwin_g(100);
+            int darwin_result(::getgrouplist(reduced_username().c_str(), static_cast<int>(reduced_gid()), darwin_gids, &darwin_g));
+            for (int i = 0; i < darwin_g && i < 100; ++i)
+                gids[i] = darwin_gids[i];
+            g = darwin_result != -1 ? darwin_g : -1;
+#else
+            g = ::getgrouplist(reduced_username().c_str(), reduced_gid(), gids, &g);
+#endif
+            if (g != -1)
             {
                 if (! (gids + g != std::find(gids, gids + g, tty_stat.group())))
                     tty_error = " (user " + reduced_username() + " is not in group " + stringify(tty_stat.group()) + ")";
